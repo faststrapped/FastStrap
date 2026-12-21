@@ -1,5 +1,3 @@
-# Posts every new FastStrap release to a Discord channel.
-# Needs a repository secret named DISCORD_WEBHOOK (Settings > Secrets and variables > Actions).
 name: Announce release on Discord
 
 on:
