@@ -2,8 +2,8 @@ name: Announce release on Discord
 
 on:
   release:
-    types: [released]   
-  workflow_dispatch:    
+    types: [released]   # a normal release is published, or a pre-release is promoted
+  workflow_dispatch:     # "Run workflow" button in the Actions tab: announces the latest release
 
 permissions:
   contents: read
