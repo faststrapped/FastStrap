@@ -1,0 +1,40 @@
+# Posts every new FastStrap release to a Discord channel.
+# Needs a repository secret named DISCORD_WEBHOOK (Settings > Secrets and variables > Actions).
+name: Announce release on Discord
+
+on:
+  release:
+    types: [published]
+
+jobs:
+  announce:
+    # test releases marked "pre-release" are not announced
+    if: ${{ !github.event.release.prerelease }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Post to Discord
+        env:
+          WEBHOOK: ${{ secrets.DISCORD_WEBHOOK }}
+          NAME: ${{ github.event.release.name }}
+          TAG: ${{ github.event.release.tag_name }}
+          BODY: ${{ github.event.release.body }}
+          URL: ${{ github.event.release.html_url }}
+        run: |
+          if [ -z "$WEBHOOK" ]; then
+            echo "The DISCORD_WEBHOOK secret is not set."; exit 1
+          fi
+          TITLE="${NAME:-FastStrap $TAG}"
+          NOTES="${BODY:-No notes for this release.}"
+          # release notes go in as data (never as code), and can't ping @everyone
+          jq -n --arg title "$TITLE is out!" --arg url "$URL" --arg notes "$NOTES" '{
+            username: "FastStrap",
+            allowed_mentions: { parse: [] },
+            embeds: [{
+              title: $title,
+              url: $url,
+              description: ($notes | if length > 3900 then .[0:3900] + "…" else . end),
+              color: 3842303,
+              footer: { text: "Already using FastStrap? It updates itself the next time you launch Roblox." }
+            }]
+          }' > payload.json
+          curl -sS --fail-with-body -H "Content-Type: application/json" -d @payload.json "$WEBHOOK"
