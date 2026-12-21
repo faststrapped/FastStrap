@@ -2,17 +2,23 @@ name: Announce release on Discord
 
 on:
   release:
-    types: [released]
+    types: [released]   
+  workflow_dispatch:    
+
+permissions:
+  contents: read
 
 jobs:
   announce:
-    # test releases marked "pre-release" are not announced
-    if: ${{ !github.event.release.prerelease }}
+    if: ${{ github.event_name == 'workflow_dispatch' || !github.event.release.prerelease }}
     runs-on: ubuntu-latest
     steps:
       - name: Post to Discord
         env:
           WEBHOOK: ${{ secrets.DISCORD_WEBHOOK }}
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          EVENT: ${{ github.event_name }}
           NAME: ${{ github.event.release.name }}
           TAG: ${{ github.event.release.tag_name }}
           BODY: ${{ github.event.release.body }}
@@ -20,6 +26,15 @@ jobs:
         run: |
           if [ -z "$WEBHOOK" ]; then
             echo "The DISCORD_WEBHOOK secret is not set."; exit 1
+          fi
+          if [ "$EVENT" = "workflow_dispatch" ]; then
+            # started by hand: use the latest release (not pre-releases)
+            curl -sS --fail -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" \
+              "https://api.github.com/repos/$REPO/releases/latest" > release.json
+            NAME=$(jq -r '.name // ""' release.json)
+            TAG=$(jq -r '.tag_name' release.json)
+            BODY=$(jq -r '.body // ""' release.json)
+            URL=$(jq -r '.html_url' release.json)
           fi
           TITLE="${NAME:-FastStrap $TAG}"
           NOTES="${BODY:-No notes for this release.}"
