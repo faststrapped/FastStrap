@@ -1,8 +1,9 @@
 <div align="center">
 
-<img src="Images/FastStrap.png" alt="FastStrap logo" width="120">
-
-# FastStrap
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="Images/FastStrap-Wordmark-Dark.png">
+  <img src="Images/FastStrap-Wordmark-Light.png" alt="FastStrap" width="420">
+</picture>
 
 **A lightweight, feature-packed launcher for Roblox on Windows.**
 
