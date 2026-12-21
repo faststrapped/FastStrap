@@ -173,7 +173,11 @@ public static class Updater
 
     static X509Certificate? SignerOf(string file)
     {
+        // Marked obsolete, but X509CertificateLoader can't read the signature inside an .exe,
+        // so this is still the right call here.
+#pragma warning disable SYSLIB0057
         try { return X509Certificate.CreateFromSignedFile(file); }
+#pragma warning restore SYSLIB0057
         catch { return null; } // not signed
     }
 
