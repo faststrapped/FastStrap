@@ -24,8 +24,7 @@ public partial class HomeWindow : Window
         };
         Closed += (_, _) => App.Quit();
         ShowProfiles();
-        AboutLink.MouseLeftButtonUp += (_, _) =>
-            MessageBox.Show($"FastStrap {Updater.CurrentVersionText}\nA lightweight launcher for Roblox.\nNot affiliated with Roblox.", "About FastStrap");
+        AboutLink.MouseLeftButtonUp += (_, _) => new AboutWindow { Owner = this }.Show();
     }
 
     void ShowProfiles()
