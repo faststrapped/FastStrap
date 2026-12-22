@@ -22,6 +22,9 @@ FastStrap keeps Roblox up to date and lets you tune how it looks and runs, using
 
 ## ✨ Features
 
+- **Recent games:** your last games on the home screen, back in with one click
+- **Server finder:** list a game's public servers by lowest ping or fewest players and join the one you want
+- **Recommended settings:** on first start FastStrap checks your PC and suggests *Performance*, *Balanced* or *Best visuals*
 - **Graphics & performance:** renderer, anti-aliasing, texture quality, FPS cap, and a one-click *Best visuals* preset
 - **Optimization** *(beta)*: Roblox priority, no power throttling, high-performance GPU, power plan and background apps while you play
 - **Filters** *(beta)*: Realistic, Cinematic, Vivid, Warm, Cold or your own look, applied from outside the game

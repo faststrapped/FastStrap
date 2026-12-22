@@ -5,7 +5,8 @@
         Title="FastStrap" Width="780" SizeToContent="Height" MinHeight="340" ResizeMode="CanMinimize" Icon="FastStrap.ico"
         WindowStartupLocation="CenterScreen" Background="{DynamicResource Bg}"
         TextElement.Foreground="{DynamicResource Fg}" FontFamily="Segoe UI" FontSize="14">
-  <Grid Margin="36,24">
+  <StackPanel Margin="36,24">
+  <Grid>
     <Grid.ColumnDefinitions>
       <ColumnDefinition Width="280"/>
       <ColumnDefinition Width="*"/>
@@ -54,4 +55,16 @@
       </StackPanel>
     </StackPanel>
   </Grid>
+
+  <!-- recent games: one click rejoins, "Servers" opens the server finder -->
+  <StackPanel x:Name="RecentPanel" Margin="0,22,0,0">
+    <DockPanel Margin="2,0,0,10">
+      <TextBlock x:Name="FindServersLink" DockPanel.Dock="Right" Text="{l:Tr 'Find servers for any game'}"
+                 Foreground="{DynamicResource Accent}" Cursor="Hand" FontSize="13" VerticalAlignment="Center"/>
+      <TextBlock Text="{l:Tr 'Recent games'}" FontSize="15" FontWeight="SemiBold" VerticalAlignment="Center"/>
+    </DockPanel>
+    <WrapPanel x:Name="RecentGames"/>
+    <TextBlock x:Name="RecentStatus" Style="{StaticResource SubText}" Margin="2,0,0,0" TextWrapping="Wrap"/>
+  </StackPanel>
+  </StackPanel>
 </Window>

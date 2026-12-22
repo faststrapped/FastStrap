@@ -36,6 +36,8 @@ public class Settings
     public string Accent { get; set; } = "Blue";
     public string Language { get; set; } = "en";            // see Loc.Languages; English is the default
     public bool LanguageChosen { get; set; } = false;       // false until the first-start language picker was shown
+    public bool RecommendedShown { get; set; } = false;     // first-start "recommended settings" offer was shown
+    public bool ShowRecentGames { get; set; } = true;       // recent games row on the home screen
     public bool Amoled { get; set; } = false;                // kept for older settings files; ThemeMode wins
     public string ThemeMode { get; set; } = "";              // Dark | Light | AMOLED ("" = from Amoled)
     public string BackgroundImage { get; set; } = "";       // "" = plain colour; saved copy lives in the FastStrap folder

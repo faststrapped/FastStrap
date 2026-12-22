@@ -23,7 +23,7 @@ public partial class LaunchWindow : Window
 
     public LaunchWindow(Settings s, string? uri, bool standalone = false)
     {
-        _s = s; _uri = uri; _standalone = standalone || uri != null;
+        _s = s; _uri = uri; _standalone = standalone; // from the home screen a join link still returns to it
         InitializeComponent();
         Theme.DarkTitleBar(this);
 

@@ -107,7 +107,19 @@ public partial class SettingsWindow : Window
             StatusText.Text = T("Best visuals set. Press Save to keep it.");
         };
 
+        var recommend = new Button { Content = T("Check my PC"), Style = (Style)FindResource("Btn") };
+        recommend.Click += (_, _) =>
+        {
+            var pc = PcInfo.Read();
+            var pick = PcInfo.Suggest(pc);
+            RecommendWindow.ApplyPreset(_w, pick);
+            BuildPages("Graphics");
+            var name = pick switch { "Performance" => T("Performance"), "Best" => T("Best visuals"), _ => T("Balanced") };
+            StatusText.Text = F("{0} set for {1}. Press Save to keep it.", name, pc.Gpu);
+        };
+
         AddPage("Graphics", "\uE7F4", "Graphics", "Change how Roblox renders.", note,
+            Row("Recommended for this PC", "Checks your graphics card and memory, then picks settings that fit.", recommend),
             Row("Best visuals preset", "Highest quality Roblox allows: graphics level 10, 8x anti-aliasing, high textures, full model detail. Needs a strong PC. How realistic a game looks still depends on how its creator built it.", best),
             Row("Renderer", "If the game crashes or looks wrong, set this back to Default.",
                 StrChoice(new[] { "Default", "D3D11", "Vulkan", "OpenGL" }, () => _w.Renderer, v => _w.Renderer = v)),
@@ -583,7 +595,11 @@ public partial class SettingsWindow : Window
             Row("Theme", "Dark, light, or AMOLED (pure black).",
                 StrChoice(Theme.Modes, () => Theme.ModeOf(_w), v => { _w.ThemeMode = v; _w.Amoled = v == "AMOLED"; Theme.Apply(_w); })),
             Row("Custom background", "Use your own picture behind FastStrap's windows. PNG, JPG, BMP or GIF.", bgControls),
-            Row("Background fade", "Darkens the picture (lightens it in the light theme) so text stays easy to read.", dimRow));
+            Row("Background fade", "Darkens the picture (lightens it in the light theme) so text stays easy to read.", dimRow),
+            Row("Recent games on the home screen", "Shows the games you played last, with one-click rejoin. Read from Roblox's own log files on this PC.",
+                Toggle(() => _w.ShowRecentGames, v => _w.ShowRecentGames = v)),
+            Row("Clear recent games", "Empties the list. Games you play from now on still show up.",
+                Tool("Clear", () => { History.Clear(); StatusText.Text = T("Recent games cleared."); })));
     }
 
     void BuildFlags()
@@ -627,15 +643,15 @@ public partial class SettingsWindow : Window
             new Border { Style = (Style)FindResource("CardBox"), Child = allowed });
     }
 
+    Button Tool(string label, Action act)
+    {
+        var b = new Button { Content = T(label), Style = (Style)FindResource("Btn") };
+        b.Click += (_, _) => act();
+        return b;
+    }
+
     void BuildTools()
     {
-        Button Tool(string label, Action act)
-        {
-            var b = new Button { Content = T(label), Style = (Style)FindResource("Btn") };
-            b.Click += (_, _) => act();
-            return b;
-        }
-
         AddPage("Tools", "\uE90F", "Tools", "Folders, cleanup and resets.",
             Row("FastStrap folder", "Settings and crash logs live here.", Tool("Open", () => OpenFolder(Bootstrapper.Root))),
             Row("Roblox files", "Where FastStrap installs Roblox.", Tool("Open", () => OpenFolder(Bootstrapper.VersionsDir))),
