@@ -9,7 +9,7 @@
 
 [![Latest release](https://img.shields.io/github/v/release/faststrapped/FastStrap?style=flat-square&color=3AA0FF)](https://github.com/faststrapped/FastStrap/releases/latest)
 [![Downloads](https://img.shields.io/github/downloads/faststrapped/FastStrap/total?style=flat-square&color=3AA0FF)](https://github.com/faststrapped/FastStrap/releases)
-[![License](https://img.shields.io/github/license/faststrapped/FastStrap?style=flat-square)](LICENSE)
+[![License](https://img.shields.io/badge/license-All%20rights%20reserved-red?style=flat-square)](LICENSE)
 ![Windows](https://img.shields.io/badge/platform-Windows%2010%20%7C%2011-0078D6?style=flat-square)
 
 [**⬇️ Download FastStrap.exe**](https://github.com/faststrapped/FastStrap/releases/latest/download/FastStrap.exe)
