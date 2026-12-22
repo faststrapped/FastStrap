@@ -56,7 +56,7 @@ public static class Bootstrapper
         if (File.Exists(exe) && File.Exists(Path.Combine(dir, ".faststrap-ok"))) return dir;
 
         Directory.CreateDirectory(dir);
-        progress.Report(new("Getting the file list…", 0));
+        progress.Report(new(T("Getting the file list…"), 0));
         var manifest = await Http.GetStringAsync($"https://setup.rbxcdn.com/{version}-rbxPkgManifest.txt");
         var lines = manifest.Split('\n').Select(l => l.Trim()).Where(l => l.Length > 0).ToArray();
 
@@ -77,7 +77,7 @@ public static class Bootstrapper
         for (int i = 0; i < pkgs.Count; i++)
         {
             var (name, md5, size) = pkgs[i];
-            var label = $"Downloading Roblox ({i + 1} of {pkgs.Count})";
+            var label = F("Downloading Roblox ({0} of {1})", i + 1, pkgs.Count);
             progress.Report(new(label, Pct(done, i), done, total));
 
             int idx = i;
@@ -90,7 +90,7 @@ public static class Bootstrapper
             });
             done += size > 0 ? size : bytes.Length;
 
-            progress.Report(new($"Unpacking {name}", Pct(done, i + 1), done, total));
+            progress.Report(new(F("Unpacking {0}", name), Pct(done, i + 1), done, total));
             var target = Path.Combine(dir, Map[name]);
             // checksum + unzip off the UI thread, so the window keeps animating
             await Task.Run(() =>

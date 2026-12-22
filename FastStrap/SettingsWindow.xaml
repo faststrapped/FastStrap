@@ -1,7 +1,8 @@
 <Window x:Class="FastStrap.SettingsWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="FastStrap Settings" Width="960" Height="640" MinWidth="780" MinHeight="480" Icon="FastStrap.ico"
+        xmlns:l="clr-namespace:FastStrap"
+        Title="{l:Tr 'FastStrap Settings'}" Width="960" Height="640" MinWidth="780" MinHeight="480" Icon="FastStrap.ico"
         WindowStartupLocation="CenterOwner" Background="{DynamicResource Bg}"
         TextElement.Foreground="{DynamicResource Fg}" FontFamily="Segoe UI" FontSize="14">
   <Grid>
@@ -30,9 +31,9 @@
     <Border Grid.Row="1" Background="{DynamicResource Side}" Padding="16,12">
       <DockPanel>
         <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
-          <Button x:Name="SaveLaunchBtn" Content="Save and Launch" Style="{StaticResource AccentBtn}"/>
-          <Button x:Name="SaveBtn" Content="Save" Style="{StaticResource AccentBtn}"/>
-          <Button x:Name="CloseBtn" Content="Close" Style="{StaticResource Btn}"/>
+          <Button x:Name="SaveLaunchBtn" Content="{l:Tr 'Save and Launch'}" Style="{StaticResource AccentBtn}"/>
+          <Button x:Name="SaveBtn" Content="{l:Tr 'Save'}" Style="{StaticResource AccentBtn}"/>
+          <Button x:Name="CloseBtn" Content="{l:Tr 'Close'}" Style="{StaticResource Btn}"/>
         </StackPanel>
         <TextBlock x:Name="StatusText" Style="{StaticResource SubText}" VerticalAlignment="Center" Margin="4,0,16,0"/>
       </DockPanel>

@@ -154,14 +154,14 @@ public static class GameWatcher
                 if (game.Icon != null) activity["assets"] = new { large_image = game.Icon, large_text = Trim(game.Name) };
                 activity["buttons"] = new[] { new { label = "See game page", url = $"https://www.roblox.com/games/{placeId}" } };
             }
-            else activity["details"] = "Playing Roblox";
+            else activity["details"] = T("Playing Roblox");
             await _rpc.SetActivityAsync(activity);
         }
 
         if (_s.ShowServerLocation && ip != null && IsPublic(ip))
         {
             var where = await LocationAsync(ip);
-            Toast.Show("Server location", where ?? "Couldn't find where this server is.");
+            Toast.Show(T("Server location"), where ?? T("Couldn't find where this server is."));
         }
     }
 

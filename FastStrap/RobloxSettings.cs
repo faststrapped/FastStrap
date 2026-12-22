@@ -50,7 +50,7 @@ public static class RobloxSettingsFile
 
             var doc = XDocument.Load(FilePath);
             var props = doc.XPathSelectElement("//Item[@class='UserGameSettings']/Properties");
-            if (props == null) return "Couldn't find the settings section in Roblox's settings file.";
+            if (props == null) return T("Couldn't find the settings section in Roblox's settings file.");
 
             if (s.FpsCap > 0) Set(props, "int", "FramerateCap", s.FpsCap.ToString());
             if (s.QualityLevel > 0) Set(props, "token", "SavedQualityLevel", s.QualityLevel.ToString());
@@ -59,7 +59,7 @@ public static class RobloxSettingsFile
             if (readOnly) File.SetAttributes(FilePath, File.GetAttributes(FilePath) | FileAttributes.ReadOnly);
             return "";
         }
-        catch (Exception ex) { return "Couldn't update Roblox's settings file: " + ex.Message; }
+        catch (Exception ex) { return T("Couldn't update Roblox's settings file:") + " " + ex.Message; }
     }
 
     static void Set(XElement props, string type, string name, string value)

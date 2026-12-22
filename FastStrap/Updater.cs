@@ -112,12 +112,12 @@ public static class Updater
             }
 
             // 2. check it's exactly the file GitHub has on record
-            if (new FileInfo(newExe).Length != rel.Size) return Fail(newExe, "the download was incomplete");
+            if (new FileInfo(newExe).Length != rel.Size) return Fail(newExe, T("the download was incomplete"));
             if (rel.Sha256 != null)
             {
                 await using var fs = File.OpenRead(newExe);
                 var hash = Convert.ToHexString(await SHA256.HashDataAsync(fs)).ToLowerInvariant();
-                if (hash != rel.Sha256) return Fail(newExe, "the download didn't match GitHub's checksum");
+                if (hash != rel.Sha256) return Fail(newExe, T("the download didn't match GitHub's checksum"));
             }
 
             // 3. if this FastStrap is code-signed, only accept an update signed by the same certificate
@@ -126,7 +126,7 @@ public static class Updater
             {
                 var theirs = SignerOf(newExe);
                 if (theirs == null || theirs.GetPublicKeyString() != mine.GetPublicKeyString() || !IsValidlySigned(newExe))
-                    return Fail(newExe, "the update isn't signed by the same publisher");
+                    return Fail(newExe, T("the update isn't signed by the same publisher"));
             }
 
             // 4. swap: a running exe can't be overwritten, but it can be renamed
@@ -143,7 +143,7 @@ public static class Updater
         }
         catch (UnauthorizedAccessException)
         {
-            return Fail(newExe, "FastStrap's folder is read-only. Move FastStrap.exe to a folder you own, like Documents");
+            return Fail(newExe, T("FastStrap's folder is read-only. Move FastStrap.exe to a folder you own, like Documents"));
         }
         catch (Exception ex) { return Fail(newExe, ex.Message); }
     }
@@ -151,7 +151,7 @@ public static class Updater
     static string Fail(string newExe, string why)
     {
         try { File.Delete(newExe); } catch { }
-        return "Couldn't update FastStrap: " + why + ".";
+        return F("Couldn't update FastStrap: {0}.", why);
     }
 
     /// At startup: remove what the last update left behind.

@@ -35,7 +35,7 @@ public partial class SettingsWindow : Window
         Closing += (_, e) =>
         {
             if (_skipPrompt || !HasUnsavedChanges()) return;
-            var r = MessageBox.Show(this, "You have unsaved changes. Save them before closing?", "FastStrap",
+            var r = MessageBox.Show(this, T("You have unsaved changes. Save them before closing?"), "FastStrap",
                 MessageBoxButton.YesNoCancel, MessageBoxImage.Question);
             if (r == MessageBoxResult.Cancel) e.Cancel = true;
             else if (r == MessageBoxResult.Yes) Save();
@@ -88,11 +88,11 @@ public partial class SettingsWindow : Window
             Style = (Style)FindResource("CardBox"),
             Child = new TextBlock
             {
-                Text = "Since September 2025 Roblox only accepts a short list of settings and silently ignores the rest. Everything on this page is on that list. Changes apply the next time Roblox starts.",
+                Text = T("Since September 2025 Roblox only accepts a short list of settings and silently ignores the rest. Everything on this page is on that list. Changes apply the next time Roblox starts."),
                 Style = (Style)FindResource("SubText")
             }
         };
-        var best = new Button { Content = "Apply", Style = (Style)FindResource("AccentBtn") };
+        var best = new Button { Content = T("Apply"), Style = (Style)FindResource("AccentBtn") };
         best.Click += (_, _) =>
         {
             _w.Renderer = "Default";
@@ -104,7 +104,7 @@ public partial class SettingsWindow : Window
             _w.DisableGrassMotion = false;
             _w.GraySky = false;
             BuildPages("Graphics");
-            StatusText.Text = "Best visuals set. Press Save to keep it.";
+            StatusText.Text = T("Best visuals set. Press Save to keep it.");
         };
 
         AddPage("Graphics", "\uE7F4", "Graphics", "Change how Roblox renders.", note,
@@ -148,7 +148,7 @@ public partial class SettingsWindow : Window
         fps.Children.Add(box);
         foreach (var (label, value) in new[] { ("Unchanged", 0), ("60", 60), ("144", 144), ("240", 240), ("360", 360) })
         {
-            var b = new Button { Content = label, Style = (Style)FindResource("Btn") };
+            var b = new Button { Content = T(label), Style = (Style)FindResource("Btn") };
             int v = value;
             b.Click += (_, _) => box.Text = v > 0 ? v.ToString() : "";
             fps.Children.Add(b);
@@ -171,9 +171,9 @@ public partial class SettingsWindow : Window
             Child = new TextBlock
             {
                 Style = (Style)FindResource("SubText"),
-                Text = "Use at own risk. These options change how Windows runs Roblox and your other apps. " +
-                       "They don't modify Roblox, its files or its memory, and add no flags outside Roblox's allowed list. " +
-                       "Gains are usually small and depend on your PC. If anything feels off, turn the option off again."
+                Text = T("Use at own risk. These options change how Windows runs Roblox and your other apps. " +
+                         "They don't modify Roblox, its files or its memory, and add no flags outside Roblox's allowed list. " +
+                         "Gains are usually small and depend on your PC. If anything feels off, turn the option off again.")
             }
         };
 
@@ -196,7 +196,7 @@ public partial class SettingsWindow : Window
             new TextBlock
             {
                 Style = (Style)FindResource("SubText"), Margin = new Thickness(4, 0, 0, 8),
-                Text = "With either of these on, FastStrap stays running in the background until Roblox closes, so it can undo the change."
+                Text = T("With either of these on, FastStrap stays running in the background until Roblox closes, so it can undo the change.")
             },
 
             Section("Windows settings"),
@@ -236,7 +236,7 @@ public partial class SettingsWindow : Window
         {
             var rb = new RadioButton
             {
-                Content = name, GroupName = "filterPreset", Style = (Style)FindResource("Seg"),
+                Content = T(name), GroupName = "filterPreset", Style = (Style)FindResource("Seg"),
                 IsChecked = _w.FilterPreset == name, Margin = new Thickness(0, 0, 6, 6)
             };
             rb.Checked += (_, _) =>
@@ -289,21 +289,21 @@ public partial class SettingsWindow : Window
             Child = new TextBlock
             {
                 Style = (Style)FindResource("SubText"),
-                Text = "Use at own risk. Filters work from outside Roblox: while Roblox is the window in front, FastStrap changes the colours " +
-                       "of that screen and can lay a see-through dark edge (vignette) over the Roblox window. Switch to another window and your " +
-                       "screen goes back to normal. Nothing is added to Roblox itself. This is colour grading, not DLSS: it can't add new lighting or detail."
+                Text = T("Use at own risk. Filters work from outside Roblox: while Roblox is the window in front, FastStrap changes the colours " +
+                         "of that screen and can lay a see-through dark edge (vignette) over the Roblox window. Switch to another window and your " +
+                         "screen goes back to normal. Nothing is added to Roblox itself. This is colour grading, not DLSS: it can't add new lighting or detail.")
             }
         };
 
         var pickCard = new StackPanel();
-        pickCard.Children.Add(new TextBlock { Text = "Look", Margin = new Thickness(0, 0, 0, 10) });
+        pickCard.Children.Add(new TextBlock { Text = T("Look"), Margin = new Thickness(0, 0, 0, 10) });
         pickCard.Children.Add(presets);
 
         var previews = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 6, 0, 0) };
         StackPanel Labeled(string text, Image img)
         {
             var sp = new StackPanel { Margin = new Thickness(0, 0, 16, 0) };
-            sp.Children.Add(new TextBlock { Text = text, Style = (Style)FindResource("SubText"), Margin = new Thickness(0, 0, 0, 6) });
+            sp.Children.Add(new TextBlock { Text = T(text), Style = (Style)FindResource("SubText"), Margin = new Thickness(0, 0, 0, 6) });
             sp.Children.Add(new Border { CornerRadius = new CornerRadius(4), ClipToBounds = true, Child = img });
             return sp;
         }
@@ -314,8 +314,8 @@ public partial class SettingsWindow : Window
         var limits = new TextBlock
         {
             Style = (Style)FindResource("SubText"), Margin = new Thickness(4, 4, 0, 8),
-            Text = "Colours don't change while Windows HDR is on. The dark edge may not show in exclusive fullscreen. " +
-                   "Night light and apps like f.lux can fight with the colour change. FastStrap stays in the background until Roblox closes, then puts your screen back."
+            Text = T("Colours don't change while Windows HDR is on. The dark edge may not show in exclusive fullscreen. " +
+                     "Night light and apps like f.lux can fight with the colour change. FastStrap stays in the background until Roblox closes, then puts your screen back.")
         };
 
         AddPage("Filters", "\uE722", "Filters", "Give Roblox a different look, applied from outside the game.", true, info,
@@ -336,17 +336,17 @@ public partial class SettingsWindow : Window
     void BuildProfiles()
     {
         var nameBox = new TextBox { Style = (Style)FindResource("Input"), Width = 200, VerticalAlignment = VerticalAlignment.Center };
-        var saveAs = new Button { Content = "Save as profile", Style = (Style)FindResource("AccentBtn") };
+        var saveAs = new Button { Content = T("Save as profile"), Style = (Style)FindResource("AccentBtn") };
         saveAs.Click += (_, _) =>
         {
             var name = Profiles.Clean(nameBox.Text);
-            if (name.Length == 0) { MessageBox.Show(this, "Type a name first (letters, numbers, spaces, - and _).", "FastStrap"); return; }
+            if (name.Length == 0) { MessageBox.Show(this, T("Type a name first (letters, numbers, spaces, - and _)."), "FastStrap"); return; }
             if (Profiles.Exists(name) &&
-                MessageBox.Show(this, $"Replace the profile \"{name}\"?", "FastStrap", MessageBoxButton.YesNo) != MessageBoxResult.Yes) return;
+                MessageBox.Show(this, F("Replace the profile \"{0}\"?", name), "FastStrap", MessageBoxButton.YesNo) != MessageBoxResult.Yes) return;
             Profiles.Save(name, _w);
             _w.ActiveProfile = name;
             BuildPages("Profiles");
-            StatusText.Text = $"Profile \"{name}\" saved. Press Save to keep it as your current profile.";
+            StatusText.Text = F("Profile \"{0}\" saved. Press Save to keep it as your current profile.", name);
         };
         var create = new StackPanel { Orientation = Orientation.Horizontal };
         create.Children.Add(nameBox);
@@ -365,30 +365,30 @@ public partial class SettingsWindow : Window
             content.Add(new TextBlock
             {
                 Style = (Style)FindResource("SubText"), Margin = new Thickness(4, 0, 0, 8),
-                Text = "No profiles yet. Tip: make a \"Competitive\" one (low graphics, high FPS) and a \"Pretty\" one (best visuals, a filter), then switch from the home screen."
+                Text = T("No profiles yet. Tip: make a \"Competitive\" one (low graphics, high FPS) and a \"Pretty\" one (best visuals, a filter), then switch from the home screen.")
             });
         foreach (var name in names)
         {
-            var load = new Button { Content = "Load", Style = (Style)FindResource("Btn") };
+            var load = new Button { Content = T("Load"), Style = (Style)FindResource("Btn") };
             load.Click += (_, _) =>
             {
-                if (!Profiles.LoadInto(name, _w)) { MessageBox.Show(this, $"Couldn't read \"{name}\".", "FastStrap"); return; }
+                if (!Profiles.LoadInto(name, _w)) { MessageBox.Show(this, F("Couldn't read \"{0}\".", name), "FastStrap"); return; }
                 _w.ActiveProfile = name;
                 BuildPages("Profiles");
-                StatusText.Text = $"Loaded \"{name}\". Press Save to apply it.";
+                StatusText.Text = F("Loaded \"{0}\". Press Save to apply it.", name);
             };
-            var update = new Button { Content = "Update", Style = (Style)FindResource("Btn") };
+            var update = new Button { Content = T("Update"), Style = (Style)FindResource("Btn") };
             update.Click += (_, _) =>
             {
                 Profiles.Save(name, _w);
                 _w.ActiveProfile = name;
-                StatusText.Text = $"\"{name}\" now has the settings on these pages.";
+                StatusText.Text = F("\"{0}\" now has the settings on these pages.", name);
                 BuildPages("Profiles");
             };
-            var delete = new Button { Content = "Delete", Style = (Style)FindResource("Btn") };
+            var delete = new Button { Content = T("Delete"), Style = (Style)FindResource("Btn") };
             delete.Click += (_, _) =>
             {
-                if (MessageBox.Show(this, $"Delete the profile \"{name}\"?", "FastStrap", MessageBoxButton.YesNo) != MessageBoxResult.Yes) return;
+                if (MessageBox.Show(this, F("Delete the profile \"{0}\"?", name), "FastStrap", MessageBoxButton.YesNo) != MessageBoxResult.Yes) return;
                 Profiles.Delete(name);
                 if (_w.ActiveProfile == name) _w.ActiveProfile = "";
                 BuildPages("Profiles");
@@ -414,8 +414,8 @@ public partial class SettingsWindow : Window
             Child = new TextBlock
             {
                 Style = (Style)FindResource("SubText"),
-                Text = "These read Roblox's own log file to see which game you joined. Nothing is added to Roblox. " +
-                       "While one of them is on, FastStrap stays in the tray until Roblox closes."
+                Text = T("These read Roblox's own log file to see which game you joined. Nothing is added to Roblox. " +
+                         "While one of them is on, FastStrap stays in the tray until Roblox closes.")
             }
         };
 
@@ -435,7 +435,7 @@ public partial class SettingsWindow : Window
 
     TextBlock Section(string text) => new()
     {
-        Text = text, FontWeight = FontWeights.SemiBold, Margin = new Thickness(4, 14, 0, 8)
+        Text = T(text), FontWeight = FontWeights.SemiBold, Margin = new Thickness(4, 14, 0, 8)
     };
 
     static FrameworkElement BetaTag(double size)
@@ -457,7 +457,7 @@ public partial class SettingsWindow : Window
             Width = d, Height = d, CornerRadius = new CornerRadius(d / 2),
             Background = new SolidColorBrush(Color.FromRgb(0xFF, 0x9F, 0x1A)),
             Margin = new Thickness(6, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center,
-            ToolTip = "Use at Own Risk", Cursor = System.Windows.Input.Cursors.Help,
+            ToolTip = T("Use at Own Risk"), Cursor = System.Windows.Input.Cursors.Help,
             Child = new TextBlock
             {
                 Text = "!", FontWeight = FontWeights.Bold, FontSize = d * 0.7, Foreground = Brushes.Black,
@@ -482,11 +482,11 @@ public partial class SettingsWindow : Window
 
     void BuildDeployment()
     {
-        var register = new Button { Content = "Register", Style = (Style)FindResource("Btn") };
+        var register = new Button { Content = T("Register"), Style = (Style)FindResource("Btn") };
         register.Click += (_, _) =>
         {
             Bootstrapper.RegisterProtocols();
-            MessageBox.Show("Done. Roblox links now open through FastStrap.", "FastStrap");
+            MessageBox.Show(T("Done. Roblox links now open through FastStrap."), "FastStrap");
         };
 
         AddPage("Deployment", "\uE896", "Deployment", "Change installation settings for Roblox and FastStrap.",
@@ -508,30 +508,30 @@ public partial class SettingsWindow : Window
         thumb.SetResourceReference(Border.BorderBrushProperty, "Stroke");
         thumb.SetResourceReference(Border.BackgroundProperty, "Control");
 
-        var remove = new Button { Content = "Remove", Style = (Style)FindResource("Btn") };
+        var remove = new Button { Content = T("Remove"), Style = (Style)FindResource("Btn") };
         void ShowThumb()
         {
             var img = Theme.LoadBackground(_w.BackgroundImage);
             thumb.Child = img == null
-                ? new TextBlock { Text = "None", Style = (Style)FindResource("SubText"), HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center }
+                ? new TextBlock { Text = T("None"), Style = (Style)FindResource("SubText"), HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center }
                 : new Border { CornerRadius = new CornerRadius(3), Background = new ImageBrush(img) { Stretch = Stretch.UniformToFill } };
             remove.IsEnabled = img != null;
         }
 
-        var choose = new Button { Content = "Choose image…", Style = (Style)FindResource("AccentBtn") };
+        var choose = new Button { Content = T("Choose image…"), Style = (Style)FindResource("AccentBtn") };
         choose.Click += (_, _) =>
         {
-            var dlg = new Microsoft.Win32.OpenFileDialog { Title = "Choose a background image", Filter = Theme.ImageFilter };
+            var dlg = new Microsoft.Win32.OpenFileDialog { Title = T("Choose a background image"), Filter = Theme.ImageFilter };
             if (dlg.ShowDialog(this) != true) return;
             if (Theme.LoadBackground(dlg.FileName) == null)
             {
-                MessageBox.Show("FastStrap couldn't open that image. Try a PNG or JPG file.", "FastStrap");
+                MessageBox.Show(T("FastStrap couldn't open that image. Try a PNG or JPG file."), "FastStrap");
                 return;
             }
             _w.BackgroundImage = dlg.FileName;
             Theme.Apply(_w);
             ShowThumb();
-            StatusText.Text = "Background set. Press Save to keep it.";
+            StatusText.Text = T("Background set. Press Save to keep it.");
         };
         remove.Click += (_, _) =>
         {
@@ -564,7 +564,20 @@ public partial class SettingsWindow : Window
         dimRow.Children.Add(dim);
         dimRow.Children.Add(dimLabel);
 
+        var langs = new WrapPanel { MaxWidth = 440 };
+        foreach (var lang in Loc.Languages)
+        {
+            var rb = new RadioButton
+            {
+                Content = lang.Name, GroupName = "language", Style = (Style)FindResource("Seg"),
+                IsChecked = _w.Language == lang.Code, Margin = new Thickness(6, 0, 0, 6)
+            };
+            rb.Checked += (_, _) => _w.Language = lang.Code;
+            langs.Children.Add(rb);
+        }
+
         AddPage("Appearance", "\uE790", "Appearance", "Make FastStrap look the way you like.",
+            Row("Language", "The language of FastStrap's windows. Switching restarts FastStrap.", langs),
             Row("Accent color", "Used for buttons, switches and highlights.",
                 StrChoice(Theme.AccentNames, () => _w.Accent, v => { _w.Accent = v; Theme.Apply(_w); })),
             Row("Theme", "Dark, light, or AMOLED (pure black).",
@@ -583,26 +596,26 @@ public partial class SettingsWindow : Window
         };
         box.TextChanged += (_, _) => _w.CustomFlags = box.Text;
 
-        var check = new Button { Content = "Check flags", Style = (Style)FindResource("Btn"), HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(0, 12, 0, 0) };
+        var check = new Button { Content = T("Check flags"), Style = (Style)FindResource("Btn"), HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(0, 12, 0, 0) };
         check.Click += (_, _) =>
         {
             var ok = Settings.ParseFlags(_w.CustomFlags, out var bad);
-            MessageBox.Show($"{ok.Count} flag(s) accepted." +
-                (bad.Count > 0 ? "\n\nNot on the allowed list (ignored):\n" + string.Join("\n", bad) : ""), "FastStrap");
+            MessageBox.Show(F("{0} flag(s) accepted.", ok.Count) +
+                (bad.Count > 0 ? "\n\n" + T("Not on the allowed list (ignored):") + "\n" + string.Join("\n", bad) : ""), "FastStrap");
         };
 
         var inner = new StackPanel();
-        inner.Children.Add(new TextBlock { Text = "Custom FastFlags" });
+        inner.Children.Add(new TextBlock { Text = T("Custom FastFlags") });
         inner.Children.Add(new TextBlock
         {
-            Text = "One per line, like  FIntDebugForceMSAASamples=4. Only flags on Roblox's allowed list are used. Roblox silently ignores everything else, so FastStrap leaves it out.",
+            Text = T("One per line, like  FIntDebugForceMSAASamples=4. Only flags on Roblox's allowed list are used. Roblox silently ignores everything else, so FastStrap leaves it out."),
             Style = (Style)FindResource("SubText"), Margin = new Thickness(0, 2, 0, 10)
         });
         inner.Children.Add(box);
         inner.Children.Add(check);
 
         var allowed = new StackPanel();
-        allowed.Children.Add(new TextBlock { Text = "Allowed flags" });
+        allowed.Children.Add(new TextBlock { Text = T("Allowed flags") });
         allowed.Children.Add(new TextBlock
         {
             Text = string.Join(", ", Settings.Allowed.OrderBy(x => x)),
@@ -618,7 +631,7 @@ public partial class SettingsWindow : Window
     {
         Button Tool(string label, Action act)
         {
-            var b = new Button { Content = label, Style = (Style)FindResource("Btn") };
+            var b = new Button { Content = T(label), Style = (Style)FindResource("Btn") };
             b.Click += (_, _) => act();
             return b;
         }
@@ -631,12 +644,12 @@ public partial class SettingsWindow : Window
             Row("Clear Roblox logs", "Deletes Roblox's log files to free space.", Tool("Clear", ClearLogs)),
             Row("Delete downloaded Roblox files", "Removes the installed Roblox. It re-downloads on next launch.", Tool("Delete", () =>
             {
-                if (MessageBox.Show("Delete the Roblox files FastStrap installed?", "FastStrap", MessageBoxButton.YesNo) == MessageBoxResult.Yes)
+                if (MessageBox.Show(T("Delete the Roblox files FastStrap installed?"), "FastStrap", MessageBoxButton.YesNo) == MessageBoxResult.Yes)
                     Bootstrapper.WipeVersions();
             })),
             Row("Reset all settings", "Puts every FastStrap setting back to its default.", Tool("Reset", () =>
             {
-                if (MessageBox.Show("Reset all settings to default?", "FastStrap", MessageBoxButton.YesNo) != MessageBoxResult.Yes) return;
+                if (MessageBox.Show(T("Reset all settings to default?"), "FastStrap", MessageBoxButton.YesNo) != MessageBoxResult.Yes) return;
                 _orig.CopyFrom(new Settings());
                 _orig.Save();
                 var installed = Bootstrapper.NewestInstalled();
@@ -664,11 +677,11 @@ public partial class SettingsWindow : Window
         sp.Children.Add(new TextBlock
         {
             Style = (Style)FindResource("SubText"), Margin = new Thickness(0, 6, 0, 0),
-            Text = "A lightweight launcher for Roblox. It downloads the official client, applies your settings and starts the game. It never modifies the game itself. FastStrap is not made by or affiliated with Roblox. Use any third-party launcher at your own risk."
+            Text = T("A lightweight launcher for Roblox. It downloads the official client, applies your settings and starts the game. It never modifies the game itself. FastStrap is not made by or affiliated with Roblox. Use any third-party launcher at your own risk.")
         });
         var check = new Button
         {
-            Content = "Check for updates", Style = (Style)FindResource("Btn"),
+            Content = T("Check for updates"), Style = (Style)FindResource("Btn"),
             HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(0, 14, 0, 0)
         };
         check.Click += async (_, _) =>
@@ -677,10 +690,12 @@ public partial class SettingsWindow : Window
             var rel = await Updater.CheckAsync(8000);
             check.IsEnabled = true;
             if (rel == null)
-                MessageBox.Show(this, $"You're on the newest version ({Updater.CurrentVersionText}), or GitHub couldn't be reached.", "FastStrap");
+                MessageBox.Show(this, F("You're on the newest version ({0}), or GitHub couldn't be reached.", Updater.CurrentVersionText), "FastStrap");
             else
-                MessageBox.Show(this, $"Version {rel.Version.ToString(3)} is out. It installs the next time you launch Roblox" +
-                    (_orig.AutoUpdate ? "." : " if \"Update FastStrap automatically\" is on (Behavior page)."), "FastStrap");
+                MessageBox.Show(this, _orig.AutoUpdate
+                    ? F("Version {0} is out. It installs the next time you launch Roblox.", rel.Version.ToString(3))
+                    : F("Version {0} is out. It installs the next time you launch Roblox if \"Update FastStrap automatically\" is on (Behavior page).", rel.Version.ToString(3)),
+                    "FastStrap");
         };
         sp.Children.Add(check);
         var link = new TextBlock { Text = "github.com/" + Updater.Repo, Cursor = System.Windows.Input.Cursors.Hand, Margin = new Thickness(0, 10, 0, 0) };
@@ -700,10 +715,10 @@ public partial class SettingsWindow : Window
     {
         var page = new StackPanel();
         var heading = new StackPanel { Orientation = Orientation.Horizontal };
-        heading.Children.Add(new TextBlock { Text = title, Style = (Style)FindResource("PageTitle") });
+        heading.Children.Add(new TextBlock { Text = T(title), Style = (Style)FindResource("PageTitle") });
         if (beta) { heading.Children.Add(BetaTag(13)); heading.Children.Add(RiskBadge(22)); }
         page.Children.Add(heading);
-        page.Children.Add(new TextBlock { Text = sub, Style = (Style)FindResource("SubText"), Margin = new Thickness(0, 2, 0, 20) });
+        page.Children.Add(new TextBlock { Text = T(sub), Style = (Style)FindResource("SubText"), Margin = new Thickness(0, 2, 0, 20) });
         foreach (var c in content) page.Children.Add(c);
         page.Visibility = Visibility.Collapsed;
         PageHost.Children.Add(page);
@@ -711,7 +726,7 @@ public partial class SettingsWindow : Window
 
         var label = new StackPanel { Orientation = Orientation.Horizontal };
         label.Children.Add(new TextBlock { FontFamily = new FontFamily("Segoe MDL2 Assets"), Text = glyph, Width = 30 });
-        label.Children.Add(new TextBlock { Text = name, VerticalAlignment = VerticalAlignment.Center });
+        label.Children.Add(new TextBlock { Text = T(name), VerticalAlignment = VerticalAlignment.Center });
         if (beta) { label.Children.Add(BetaTag(10)); label.Children.Add(RiskBadge(15)); }
         var rb = new RadioButton { GroupName = "nav", Style = (Style)FindResource("Nav"), Content = label };
         rb.Checked += (_, _) => ShowPage(name);
@@ -732,8 +747,8 @@ public partial class SettingsWindow : Window
         g.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
 
         var text = new StackPanel { VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 16, 0) };
-        text.Children.Add(new TextBlock { Text = title });
-        text.Children.Add(new TextBlock { Text = desc, Style = (Style)FindResource("SubText") });
+        text.Children.Add(new TextBlock { Text = T(title), TextWrapping = TextWrapping.Wrap });
+        text.Children.Add(new TextBlock { Text = T(desc), Style = (Style)FindResource("SubText"), TextWrapping = TextWrapping.Wrap });
 
         control.VerticalAlignment = VerticalAlignment.Center;
         Grid.SetColumn(control, 1);
@@ -759,7 +774,7 @@ public partial class SettingsWindow : Window
             int idx = i;
             var rb = new RadioButton
             {
-                Content = labels[i], GroupName = group, Style = (Style)FindResource("Seg"),
+                Content = T(labels[i]), GroupName = group, Style = (Style)FindResource("Seg"),
                 IsChecked = get() == idx
             };
             rb.Checked += (_, _) => set(idx);
@@ -783,11 +798,11 @@ public partial class SettingsWindow : Window
             Minimum = 0, Maximum = 10, TickFrequency = 1, IsSnapToTickEnabled = true, Width = 170,
             Value = _w.QualityLevel, VerticalAlignment = VerticalAlignment.Center
         };
-        label.Text = _w.QualityLevel == 0 ? "Unchanged" : _w.QualityLevel.ToString();
+        label.Text = _w.QualityLevel == 0 ? T("Unchanged") : _w.QualityLevel.ToString();
         sl.ValueChanged += (_, _) =>
         {
             _w.QualityLevel = (int)sl.Value;
-            label.Text = _w.QualityLevel == 0 ? "Unchanged" : _w.QualityLevel.ToString();
+            label.Text = _w.QualityLevel == 0 ? T("Unchanged") : _w.QualityLevel.ToString();
         };
         var sp = new StackPanel { Orientation = Orientation.Horizontal };
         sp.Children.Add(sl);
@@ -808,7 +823,7 @@ public partial class SettingsWindow : Window
         if (Directory.Exists(dir))
             foreach (var f in Directory.GetFiles(dir))
                 try { File.Delete(f); n++; } catch { }
-        MessageBox.Show($"Deleted {n} log file(s).", "FastStrap");
+        MessageBox.Show(F("Deleted {0} log file(s).", n), "FastStrap");
     }
 
     static bool RobloxRunning() => Process.GetProcessesByName("RobloxPlayerBeta").Length > 0;
@@ -819,7 +834,7 @@ public partial class SettingsWindow : Window
         var path = dir == null ? null : Settings.FlagsPath(dir);
         if (path == null || !File.Exists(path))
         {
-            MessageBox.Show("No flags file yet. Either no flag-based settings are turned on, or Roblox hasn't been launched through FastStrap.", "FastStrap");
+            MessageBox.Show(T("No flags file yet. Either no flag-based settings are turned on, or Roblox hasn't been launched through FastStrap."), "FastStrap");
             return;
         }
         Process.Start(new ProcessStartInfo("notepad.exe", $"\"{path}\"") { UseShellExecute = true });
@@ -830,7 +845,7 @@ public partial class SettingsWindow : Window
         var dir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Roblox", "logs");
         var newest = Directory.Exists(dir)
             ? new DirectoryInfo(dir).GetFiles("*.log").OrderByDescending(f => f.LastWriteTime).FirstOrDefault() : null;
-        if (newest == null) { MessageBox.Show("No Roblox log found yet. Launch Roblox once first.", "FastStrap"); return; }
+        if (newest == null) { MessageBox.Show(T("No Roblox log found yet. Launch Roblox once first."), "FastStrap"); return; }
 
         string[] lines;
         try
@@ -839,13 +854,13 @@ public partial class SettingsWindow : Window
             using var sr = new StreamReader(fs);
             lines = sr.ReadToEnd().Split('\n');
         }
-        catch (Exception ex) { MessageBox.Show("Couldn't read the log: " + ex.Message, "FastStrap"); return; }
+        catch (Exception ex) { MessageBox.Show(T("Couldn't read the log:") + " " + ex.Message, "FastStrap"); return; }
 
         var denied = lines.Where(l => l.Contains("Denied local configuration", StringComparison.OrdinalIgnoreCase)).Select(l => l.Trim()).ToList();
-        var msg = $"Checked: {newest.Name}\n\n";
+        var msg = F("Checked: {0}", newest.Name) + "\n\n";
         msg += denied.Count == 0
-            ? "Roblox did not report refusing any settings in this log."
-            : $"Roblox refused {denied.Count} setting(s):\n\n" + string.Join("\n", denied.Take(15).Select(l => l.Length > 160 ? l[..160] + "…" : l));
+            ? T("Roblox did not report refusing any settings in this log.")
+            : F("Roblox refused {0} setting(s):", denied.Count) + "\n\n" + string.Join("\n", denied.Take(15).Select(l => l.Length > 160 ? l[..160] + "…" : l));
         MessageBox.Show(msg, "FastStrap");
     }
 
@@ -853,9 +868,11 @@ public partial class SettingsWindow : Window
     {
         Settings.ParseFlags(_w.CustomFlags, out var bad);
         if (bad.Count > 0)
-            MessageBox.Show("These custom flags aren't on Roblox's allowed list, so Roblox would ignore them. They won't be used:\n\n" + string.Join("\n", bad), "FastStrap");
+            MessageBox.Show(T("These custom flags aren't on Roblox's allowed list, so Roblox would ignore them. They won't be used:") + "\n\n" + string.Join("\n", bad), "FastStrap");
         _w.BackgroundImage = Theme.StoreBackground(_w.BackgroundImage); // keep our own copy of the picture
         if (_w.ActiveProfile != "" && !Profiles.Matches(_w.ActiveProfile, _w)) _w.ActiveProfile = ""; // edited since
+        bool languageChanged = _w.Language != _orig.Language;
+        _w.LanguageChosen = true;
         _orig.CopyFrom(_w);
         _orig.Save();
 
@@ -872,15 +889,34 @@ public partial class SettingsWindow : Window
         // apply straight away to the installed Roblox, not only at launch
         var dir = Bootstrapper.NewestInstalled();
         if (dir == null)
-            StatusText.Text = "Saved. Your settings are applied the first time you launch Roblox.";
+            StatusText.Text = T("Saved. Your settings are applied the first time you launch Roblox.");
         else
         {
             var err = _orig.ApplyAll(dir);
             Optimizer.BeforeLaunch(_orig, Path.Combine(dir, "RobloxPlayerBeta.exe"));
             StatusText.Text = err != "" ? err
-                : RobloxRunning() ? "Saved and applied. Roblox is open: close it and launch again for changes to take effect."
-                : "Saved and applied. Changes take effect next time Roblox starts.";
+                : RobloxRunning() ? T("Saved and applied. Roblox is open: close it and launch again for changes to take effect.")
+                : T("Saved and applied. Changes take effect next time Roblox starts.");
         }
+
+        if (languageChanged) OfferRestartForLanguage();
         return true;
+    }
+
+    /// The new language is used from the next start. Restart now if nothing is running in the background.
+    void OfferRestartForLanguage()
+    {
+        Loc.Load(_orig.Language); // so this question already appears in the new language
+        bool busy = !Optimizer.Session.IsCompleted || !Filters.Session.IsCompleted || !GameWatcher.Session.IsCompleted;
+        if (busy)
+        {
+            MessageBox.Show(this, T("The new language is used the next time FastStrap starts."), "FastStrap");
+            return;
+        }
+        if (MessageBox.Show(this, T("FastStrap needs to restart to switch the language. Restart now?"), "FastStrap",
+                MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes) return;
+        try { Process.Start(new ProcessStartInfo(Environment.ProcessPath!) { UseShellExecute = false }); } catch { return; }
+        _skipPrompt = true;
+        Application.Current.Shutdown();
     }
 }

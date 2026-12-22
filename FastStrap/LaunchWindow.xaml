@@ -1,6 +1,7 @@
 <Window x:Class="FastStrap.LaunchWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:l="clr-namespace:FastStrap"
         Title="FastStrap" Width="440" SizeToContent="Height" ResizeMode="NoResize" Icon="FastStrap.ico"
         WindowStartupLocation="CenterScreen" Background="{DynamicResource Bg}"
         TextElement.Foreground="{DynamicResource Fg}" FontFamily="Segoe UI" FontSize="14">
@@ -72,13 +73,13 @@
           </Image.RenderTransform>
         </Image>
       </Grid>
-      <TextBlock x:Name="InstallTitle" Text="Installing Roblox" FontSize="20" FontWeight="SemiBold"
+      <TextBlock x:Name="InstallTitle" Text="{l:Tr 'Installing Roblox'}" FontSize="20" FontWeight="SemiBold"
                  HorizontalAlignment="Center" Margin="0,18,0,2"/>
-      <TextBlock Text="This only happens the first time. Later launches are much quicker."
+      <TextBlock Text="{l:Tr 'This only happens the first time. Later launches are much quicker.'}"
                  Style="{StaticResource SubText}" HorizontalAlignment="Center" TextAlignment="Center"/>
     </StackPanel>
 
-    <TextBlock x:Name="StatusText" Text="Checking for updates…" FontSize="15" Margin="0,0,0,14"/>
+    <TextBlock x:Name="StatusText" Text="{l:Tr 'Checking for updates…'}" FontSize="15" Margin="0,0,0,14"/>
     <ProgressBar x:Name="Bar" Height="6" Minimum="0" Maximum="100" Value="0" Style="{StaticResource FancyBar}"
                  Foreground="{DynamicResource Accent}" Background="{DynamicResource Stroke}" BorderThickness="0"/>
     <TextBlock x:Name="DetailText" Style="{StaticResource SubText}" Margin="0,10,0,0" Visibility="Collapsed"/>

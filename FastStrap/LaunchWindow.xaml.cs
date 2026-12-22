@@ -28,7 +28,7 @@ public partial class LaunchWindow : Window
         Theme.DarkTitleBar(this);
 
         _install = _s.ForceReinstall || Bootstrapper.NewestInstalled() == null;
-        if (_install) EnterInstallMode(_s.ForceReinstall ? "Reinstalling Roblox" : "Installing Roblox");
+        if (_install) EnterInstallMode(_s.ForceReinstall ? T("Reinstalling Roblox") : T("Installing Roblox"));
     }
 
     // ------------------------------------------------------------ animation
@@ -39,7 +39,7 @@ public partial class LaunchWindow : Window
         InstallHeader.Visibility = Visibility.Visible;
         DetailText.Visibility = Visibility.Visible;
         DetailText.Text = " ";
-        StatusText.Text = "Getting ready…";
+        StatusText.Text = T("Getting ready…");
         TaskbarItemInfo.ProgressState = TaskbarItemProgressState.Indeterminate;
 
         RingSpin.BeginAnimation(System.Windows.Media.RotateTransform.AngleProperty,
@@ -58,9 +58,9 @@ public partial class LaunchWindow : Window
 
     async Task ShowInstalled()
     {
-        InstallTitle.Text = "Roblox is installed";
-        DetailText.Text = "All set.";
-        StatusText.Text = "Finishing up…";
+        InstallTitle.Text = T("Roblox is installed");
+        DetailText.Text = T("All set.");
+        StatusText.Text = T("Finishing up…");
         TaskbarItemInfo.ProgressState = TaskbarItemProgressState.None;
         SetBar(100);
 
@@ -108,13 +108,13 @@ public partial class LaunchWindow : Window
             _lastBytes = p.BytesDone; _lastTime = now;
         }
 
-        var text = $"{Mb(p.BytesDone)} of {Mb(p.BytesTotal)}";
+        var text = F("{0} of {1}", Mb(p.BytesDone), Mb(p.BytesTotal));
         if (_speed > 1024 && p.BytesDone < p.BytesTotal)
         {
             text += $"  ·  {_speed / 1048576:0.0} MB/s";
             var left = TimeSpan.FromSeconds((p.BytesTotal - p.BytesDone) / _speed);
-            text += left.TotalSeconds < 60 ? $"  ·  about {Math.Max(1, (int)left.TotalSeconds)} s left"
-                                          : $"  ·  about {(int)Math.Ceiling(left.TotalMinutes)} min left";
+            text += "  ·  " + (left.TotalSeconds < 60 ? F("about {0} s left", Math.Max(1, (int)left.TotalSeconds))
+                                                   : F("about {0} min left", (int)Math.Ceiling(left.TotalMinutes)));
         }
         DetailText.Text = text;
     }
@@ -125,18 +125,18 @@ public partial class LaunchWindow : Window
     async Task<bool> UpdateSelfAsync()
     {
         var oldStatus = StatusText.Text;
-        StatusText.Text = "Checking for FastStrap updates…";
+        StatusText.Text = T("Checking for FastStrap updates…");
         var rel = await Updater.CheckAsync();
         if (rel == null) { StatusText.Text = oldStatus; return false; }
 
-        StatusText.Text = $"Updating FastStrap to {rel.Version.ToString(3)}…";
+        StatusText.Text = F("Updating FastStrap to {0}…", rel.Version.ToString(3));
         var progress = new Progress<double>(p => SetBar(p));
         var args = _uri != null ? new[] { _uri } : new[] { "--launch" };
         var err = await Updater.InstallAsync(rel, progress, args);
         if (err == "") return true;
 
         // couldn't update: say why, then launch Roblox with this version as normal
-        MessageBox.Show(err + "\n\nRoblox will start with your current FastStrap.", "FastStrap");
+        MessageBox.Show(err + "\n\n" + T("Roblox will start with your current FastStrap."), "FastStrap");
         StatusText.Text = oldStatus;
         SetBar(0);
         return false;
@@ -156,7 +156,7 @@ public partial class LaunchWindow : Window
         {
             if (_s.ForceReinstall)
             {
-                StatusText.Text = "Reinstalling Roblox…";
+                StatusText.Text = T("Reinstalling Roblox…");
                 foreach (var p in RobloxProcesses()) { try { p.Kill(); } catch { } }
                 await Task.Delay(800);
                 Bootstrapper.WipeVersions();
@@ -176,22 +176,22 @@ public partial class LaunchWindow : Window
             }
             catch (Exception) when (_s.OfflineFallback && Bootstrapper.NewestInstalled() != null)
             {
-                StatusText.Text = "Offline: using installed version…";
+                StatusText.Text = T("Offline: using installed version…");
                 dir = Bootstrapper.NewestInstalled();
             }
-            if (dir == null) throw new InvalidOperationException("Roblox is not installed.");
+            if (dir == null) throw new InvalidOperationException(T("Roblox is not installed."));
 
             // Roblox only reads these settings when it starts, and rewrites its own
             // settings file when it closes. So if it's already open, it has to be closed first.
             if (_uri == null && RobloxProcesses().Length > 0)
             {
                 var r = MessageBox.Show(
-                    "Roblox is already open. Your settings only apply on a fresh start.\n\nClose Roblox now and relaunch it with your settings?",
+                    T("Roblox is already open. Your settings only apply on a fresh start.") + "\n\n" + T("Close Roblox now and relaunch it with your settings?"),
                     "FastStrap", MessageBoxButton.YesNoCancel, MessageBoxImage.Question);
                 if (r == MessageBoxResult.Cancel) cancelled = true;
                 else if (r == MessageBoxResult.Yes)
                 {
-                    StatusText.Text = "Closing Roblox…";
+                    StatusText.Text = T("Closing Roblox…");
                     foreach (var p in RobloxProcesses()) { try { p.Kill(); } catch { } }
                     for (int i = 0; i < 20 && RobloxProcesses().Length > 0; i++) await Task.Delay(250);
                     await Task.Delay(500);
@@ -200,11 +200,11 @@ public partial class LaunchWindow : Window
 
             if (!cancelled)
             {
-                StatusText.Text = "Applying your settings…";
+                StatusText.Text = T("Applying your settings…");
                 var err = _s.ApplyAll(dir);
                 if (err != "") MessageBox.Show(err, "FastStrap");
 
-                StatusText.Text = "Launching Roblox…";
+                StatusText.Text = T("Launching Roblox…");
                 SetBar(100);
 
                 var exe = Path.Combine(dir, "RobloxPlayerBeta.exe");
@@ -223,7 +223,7 @@ public partial class LaunchWindow : Window
         }
         catch (Exception ex)
         {
-            MessageBox.Show(ex.Message, "FastStrap couldn't launch Roblox");
+            MessageBox.Show(ex.Message, T("FastStrap couldn't launch Roblox"));
         }
 
         if (_standalone) { Hide(); App.Quit(); } else Close();

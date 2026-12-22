@@ -29,6 +29,7 @@ FastStrap keeps Roblox up to date and lets you tune how it looks and runs, using
 - **Integrations:** Discord status and a server location popup when you join a game
 - **Look:** Dark, Light and AMOLED themes, accent colours and your own background picture
 - **Automatic updates:** FastStrap keeps itself up to date
+- **Languages:** English, Deutsch, Español, Français and Português (Brasil), picked on first start
 
 ## 🚀 Getting started
 
@@ -106,6 +107,8 @@ The exe ends up in `FastStrap/bin/Release/net10.0-windows/win-x64/publish/`.
 3. Create a GitHub release tagged `v` + that version (e.g. `v1.3.1`) and attach `FastStrap.exe` with exactly that name. Don't mark it as a pre-release.
 
 Everyone gets it on their next Roblox launch, and it's announced on Discord automatically. FastStrap checks each download against GitHub's SHA-256 checksum, and if you code-sign the exe, later updates must be signed with the same certificate.
+
+**Adding a language:** copy `FastStrap/Languages/de.json`, rename it to the language's code (e.g. `it.json`), translate the right-hand side of every line, and add the language to `Languages` in `FastStrap/Loc.cs`. Anything left untranslated shows in English. Keep `{0}`, `{1}` and quotes as they are.
 
 **Discord status** needs a Discord application ID: create an app at [discord.com/developers](https://discord.com/developers/applications) and paste its Application ID into `AppId` in `FastStrap/DiscordRpc.cs`.
 

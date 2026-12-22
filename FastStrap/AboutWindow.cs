@@ -24,7 +24,7 @@ public sealed class AboutWindow : Window
 
     public AboutWindow()
     {
-        Title = "About FastStrap";
+        Title = T("About FastStrap");
         WindowStyle = WindowStyle.None;
         AllowsTransparency = true;
         Background = Brushes.Transparent;
@@ -53,7 +53,7 @@ public sealed class AboutWindow : Window
 
         var versionText = new TextBlock
         {
-            Text = "Version " + Updater.CurrentVersionText, FontSize = 12, FontWeight = FontWeights.SemiBold,
+            Text = F("Version {0}", Updater.CurrentVersionText), FontSize = 12, FontWeight = FontWeights.SemiBold,
             Foreground = Brushes.Black
         };
         var version = new Border
@@ -66,30 +66,30 @@ public sealed class AboutWindow : Window
 
         var tagline = new TextBlock
         {
-            Text = "A lightweight, feature-packed launcher for Roblox.",
+            Text = T("A lightweight, feature-packed launcher for Roblox."),
             TextAlignment = TextAlignment.Center, TextWrapping = TextWrapping.Wrap,
             Margin = new Thickness(0, 12, 0, 0), MaxWidth = 280, FontSize = 13
         };
 
         // ---- links
         var links = new StackPanel { Margin = new Thickness(0, 16, 0, 0) };
-        links.Children.Add(LinkRow("\uE774", "Website & source code", "github.com/" + Updater.Repo, GitHub));
-        links.Children.Add(LinkRow("\uE8BD", "Community & support", "discord.gg/faststrap", Discord));
+        links.Children.Add(LinkRow("\uE774", T("Website & source code"), "github.com/" + Updater.Repo, GitHub));
+        links.Children.Add(LinkRow("\uE8BD", T("Community & support"), "discord.gg/faststrap", Discord));
 
         // ---- update check
-        _updateBtn = new Button { Content = "Check for updates" };
+        _updateBtn = new Button { Content = T("Check for updates") };
         _updateBtn.SetResourceReference(StyleProperty, "Btn");
         _updateBtn.Margin = new Thickness(0);
         _updateBtn.FocusVisualStyle = null;
         _updateBtn.Click += async (_, _) =>
         {
             _updateBtn.IsEnabled = false;
-            _updateText.Text = "Checking…";
+            _updateText.Text = T("Checking…");
             var rel = await Updater.CheckAsync(8000);
             _updateBtn.IsEnabled = true;
             _updateText.Text = rel == null
-                ? "You're on the newest version."
-                : $"Version {rel.Version.ToString(3)} is out. It installs the next time you launch Roblox.";
+                ? T("You're on the newest version.")
+                : F("Version {0} is out. It installs the next time you launch Roblox.", rel.Version.ToString(3));
         };
         _updateText = new TextBlock
         {
@@ -105,7 +105,7 @@ public sealed class AboutWindow : Window
         // ---- footer
         var legal = new TextBlock
         {
-            Text = "Not affiliated with Roblox Corporation.",
+            Text = T("Not affiliated with Roblox Corporation."),
             FontSize = 11, TextAlignment = TextAlignment.Center, Margin = new Thickness(0, 14, 0, 0)
         };
         legal.SetResourceReference(TextBlock.ForegroundProperty, "Sub");
@@ -124,7 +124,7 @@ public sealed class AboutWindow : Window
         {
             Content = new TextBlock { Text = "\uE711", FontFamily = new FontFamily("Segoe MDL2 Assets"), FontSize = 11 },
             Width = 28, Height = 28, HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Top,
-            Margin = new Thickness(0, 8, 8, 0), ToolTip = "Close", Cursor = Cursors.Hand,
+            Margin = new Thickness(0, 8, 8, 0), ToolTip = T("Close"), Cursor = Cursors.Hand,
             Template = CloseTemplate()
         };
         close.SetResourceReference(ForegroundProperty, "Fg");

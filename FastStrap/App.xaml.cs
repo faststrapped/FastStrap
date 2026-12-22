@@ -23,6 +23,7 @@ public partial class App : Application
         ShutdownMode = ShutdownMode.OnExplicitShutdown;
 
         var settings = Settings.Load();
+        Loc.Load(settings.Language);   // before any window is built
         Updater.CleanUp();
         Optimizer.RecoverAfterCrash();
         Filters.RecoverAfterCrash();
@@ -33,12 +34,17 @@ public partial class App : Application
         var uri = e.Args.FirstOrDefault(a => a.StartsWith("roblox", StringComparison.OrdinalIgnoreCase));
         // --launch: restarted by an update while launching Roblox from the home screen
         bool launch = e.Args.Contains("--launch");
+
+        // First start: pick a language before anything else (not when joining a game from the browser)
+        if (!settings.LanguageChosen && uri == null && !launch)
+            new LanguageWindow(settings).ShowDialog();
+
         Window w = uri != null || launch ? new LaunchWindow(settings, uri, standalone: true) : new HomeWindow(settings);
         MainWindow = w;
         w.Show();
 
         if (e.Args.Contains("--updated"))
-            Toast.Show("FastStrap updated", $"You're now on version {Updater.CurrentVersionText}.");
+            Toast.Show(T("FastStrap updated"), F("You're now on version {0}.", Updater.CurrentVersionText));
     }
 
     /// Exits once any "while playing" optimizations have been undone (that waits for Roblox to close).
@@ -58,7 +64,7 @@ public partial class App : Application
             File.WriteAllText(Path.Combine(Bootstrapper.Root, "crash.log"), text);
         }
         catch { }
-        MessageBox.Show(text, "FastStrap crashed");
+        MessageBox.Show(text, T("FastStrap crashed"));
     }
 }
 
@@ -132,7 +138,7 @@ static class Theme
     // ---- custom background
 
     static readonly string[] ImageTypes = { ".png", ".jpg", ".jpeg", ".bmp", ".gif" };
-    public const string ImageFilter = "Images (*.png;*.jpg;*.jpeg;*.bmp;*.gif)|*.png;*.jpg;*.jpeg;*.bmp;*.gif";
+    public static string ImageFilter => T("Images") + " (*.png;*.jpg;*.jpeg;*.bmp;*.gif)|*.png;*.jpg;*.jpeg;*.bmp;*.gif";
 
     static string? _cachedKey;
     static BitmapSource? _cached;

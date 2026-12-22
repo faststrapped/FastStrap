@@ -22,10 +22,10 @@ public static class Tray
         if (!AnythingRunning) return;
         if (_icon == null)
         {
-            _stopFilters = new Forms.ToolStripMenuItem("Stop filters", null, (_, _) => { Filters.StopNow(); Refresh(); });
-            _restorePlan = new Forms.ToolStripMenuItem("Restore power plan", null, (_, _) => { Optimizer.RestorePowerPlanNow(); Refresh(); });
+            _stopFilters = new Forms.ToolStripMenuItem(T("Stop filters"), null, (_, _) => { Filters.StopNow(); Refresh(); });
+            _restorePlan = new Forms.ToolStripMenuItem(T("Restore power plan"), null, (_, _) => { Optimizer.RestorePowerPlanNow(); Refresh(); });
             var menu = new Forms.ContextMenuStrip();
-            menu.Items.Add(new Forms.ToolStripMenuItem("FastStrap is running until Roblox closes") { Enabled = false });
+            menu.Items.Add(new Forms.ToolStripMenuItem(T("FastStrap is running until Roblox closes")) { Enabled = false });
             menu.Items.Add(new Forms.ToolStripSeparator());
             menu.Items.Add(_stopFilters);
             menu.Items.Add(_restorePlan);
@@ -61,10 +61,10 @@ public static class Tray
         if (_icon != null)
         {
             var what = new System.Collections.Generic.List<string>();
-            if (!Optimizer.Session.IsCompleted) what.Add("optimizations");
-            if (Filters.Running) what.Add("filter");
-            if (!GameWatcher.Session.IsCompleted) what.Add("game status");
-            var text = "FastStrap: " + (what.Count > 0 ? string.Join(", ", what) + " on" : "running");
+            if (!Optimizer.Session.IsCompleted) what.Add(T("optimizations"));
+            if (Filters.Running) what.Add(T("filter"));
+            if (!GameWatcher.Session.IsCompleted) what.Add(T("game status"));
+            var text = what.Count > 0 ? F("FastStrap: {0} on", string.Join(", ", what)) : T("FastStrap: running");
             _icon.Text = text.Length > 63 ? text[..63] : text; // Windows limit
         }
     }

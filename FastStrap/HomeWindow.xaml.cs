@@ -12,7 +12,7 @@ public partial class HomeWindow : Window
         _s = s;
         InitializeComponent();
         Theme.DarkTitleBar(this);
-        VersionText.Text = "Version " + Updater.CurrentVersionText;
+        VersionText.Text = F("Version {0}", Updater.CurrentVersionText);
 
         LaunchBtn.Click += (_, _) => StartLaunch();
         SettingsBtn.Click += (_, _) =>
@@ -34,7 +34,7 @@ public partial class HomeWindow : Window
         var names = Profiles.List();
         if (names.Length == 0)
         {
-            ProfileStatus.Text = "None yet. Make one in Configure settings > Profiles.";
+            ProfileStatus.Text = T("None yet. Make one in Configure settings > Profiles.");
             return;
         }
         // the active profile only counts while the settings still match it
@@ -50,9 +50,9 @@ public partial class HomeWindow : Window
             chip.Checked += (_, _) =>
             {
                 ProfileStatus.Text = Profiles.Activate(name, _s)
-                    ? $"Switched to {name}." + (System.Diagnostics.Process.GetProcessesByName("RobloxPlayerBeta").Length > 0
-                        ? " Restart Roblox for graphics changes." : "")
-                    : $"Couldn't load {name}.";
+                    ? F("Switched to {0}.", name) + (System.Diagnostics.Process.GetProcessesByName("RobloxPlayerBeta").Length > 0
+                        ? " " + T("Restart Roblox for graphics changes.") : "")
+                    : F("Couldn't load {0}.", name);
             };
             ProfileChips.Children.Add(chip);
         }
