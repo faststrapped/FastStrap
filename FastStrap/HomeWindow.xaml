@@ -23,6 +23,9 @@
       </StackPanel>
       <TextBlock x:Name="AboutLink" Text="{l:Tr 'About FastStrap'}" Foreground="{DynamicResource Accent}"
                  Cursor="Hand" Margin="4,0,0,0"/>
+      <TextBlock Margin="4,6,0,0" FontSize="11" Foreground="{DynamicResource Sub}">
+        <Run Text="© 2026 FastStrap."/> <Run Text="{l:Tr 'All rights reserved.'}"/>
+      </TextBlock>
     </StackPanel>
 
     <StackPanel Grid.Column="1" VerticalAlignment="Center">
