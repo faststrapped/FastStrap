@@ -14,7 +14,7 @@ public sealed class DiscordRpc : IDisposable
     /// Your Discord application's ID. Create one at https://discord.com/developers/applications
     /// (the app's name is what Discord shows as "Playing ..."), then paste its Application ID here.
     /// While this is empty, the Discord option is greyed out in Settings.
-    public const string AppId = "";
+    public const string AppId = "1584762244028436604";
 
     public static bool Available => AppId.Length > 0;
 
