@@ -14,6 +14,8 @@
 
 [**⬇️ Download FastStrap.exe**](https://github.com/faststrapped/FastStrap/releases/latest/download/FastStrap.exe)
 
+<sub>© 2026 FastStrap. All rights reserved.</sub>
+
 </div>
 
 ---
@@ -116,5 +118,5 @@ Everyone gets it on their next Roblox launch, and it's announced on Discord auto
 ---
 
 <div align="center">
-<sub>FastStrap is not made by, affiliated with or endorsed by Roblox Corporation.</sub>
+<sub>© 2026 FastStrap. All rights reserved.<br>FastStrap is not made by, affiliated with or endorsed by Roblox Corporation.</sub>
 </div>
