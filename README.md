@@ -38,7 +38,7 @@ FastStrap keeps Roblox up to date and lets you tune how it looks and runs, using
 
 1. [Download **FastStrap.exe**](https://github.com/faststrapped/FastStrap/releases/latest/download/FastStrap.exe) and put it somewhere you keep it, like your Documents folder.
 2. Open it and click **Launch Roblox**. The first launch downloads Roblox, so it takes a little longer.
-3. To use FastStrap when you press **Play** on roblox.com, open **Configure settings → Deployment** and press **Register**.
+3. To use FastStrap when you press **Play** on roblox.com, open **Configure settings → General** and press **Register**.
 
 Settings only apply when Roblox starts, so close Roblox and launch it again after changing them.
 
@@ -49,17 +49,13 @@ Settings only apply when Roblox starts, so close Roblox and launch it again afte
 
 | Page | What's there |
 |---|---|
-| **Graphics** | Best visuals preset, renderer, anti-aliasing (MSAA), texture quality, model detail, graphics level, grass and sky options. If the game crashes or looks wrong, set Renderer to *Default*. |
-| **Performance** | FPS cap (60 / 144 / 240 / 360 presets), disable DPI scaling, Alt+Enter fullscreen fix. |
+| **Graphics** | Check my PC, Best visuals preset, renderer, anti-aliasing (MSAA), texture quality, model detail, graphics level, grass options, FPS cap and DPI scaling. If the game crashes or looks wrong, set Renderer to *Default*. |
 | **Optimization** *(beta)* | Roblox CPU priority, stop Windows throttling Roblox, high-performance graphics card, High performance power plan and lower background apps while playing, Windows Game Mode, Game Bar recording. These only change Windows settings. |
 | **Filters** *(beta)* | Presets or your own contrast, warmth, brightness and vignette, with a before/after preview. Colours change while Roblox is in front and go back to normal when you switch away. Doesn't work with Windows HDR on. |
 | **Profiles** | Save the settings above under a name and switch from the home screen. |
-| **Integrations** | Discord status and server location. Both read Roblox's own log file. Server location is looked up with ipinfo.io. |
-| **Behavior** | Close after launch, offline fallback, automatic updates. |
-| **Deployment** | Force Roblox reinstall, keep old versions, register Roblox links. |
-| **Appearance** | Theme, accent colour, custom background with a fade slider. |
-| **FastFlags** | Advanced: your own flags, one per line. Only flags on Roblox's allowed list are used. |
-| **Tools** | Show applied flags, check Roblox's log for refused settings, open folders, clear logs, reset everything. |
+| **Appearance** | Language, theme, accent colour, custom background with a fade slider, recent games. |
+| **General** | Close after launch, automatic updates, Roblox links, Discord status and server location (both read Roblox's own log file; server location is looked up with ipinfo.io). |
+| **Advanced** | Your own FastFlags (only flags on Roblox's allowed list are used), FastStrap folder, delete downloaded Roblox files, reset everything. |
 
 While a filter, the "while playing" optimizations or an integration are on, FastStrap stays in the system tray until Roblox closes, then puts everything back.
 
@@ -70,8 +66,8 @@ While a filter, the "while playing" optimizations or an integration are on, Fast
 
 <br>
 
-- **Roblox won't start:** set Renderer to *Default*, remove custom FastFlags, or turn on *Force Roblox reinstallation*.
-- **Play on roblox.com doesn't use FastStrap:** press *Register* again under Deployment.
+- **Roblox won't start:** set Renderer to *Default*, remove custom FastFlags, or press *Delete downloaded Roblox files* under Advanced so Roblox downloads fresh.
+- **Play on roblox.com doesn't use FastStrap:** press *Register* again under General.
 - **Update failed:** check your internet connection and try again.
 - **FastStrap crashed:** a `crash.log` is saved in `%LocalAppData%\FastStrap`. Please attach it when you [report an issue](https://github.com/faststrapped/FastStrap/issues).
 

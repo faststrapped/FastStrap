@@ -39,13 +39,6 @@ public partial class App : Application
         if (!settings.LanguageChosen && uri == null && !launch)
             new LanguageWindow(settings).ShowDialog();
 
-        // Then, once: graphics settings that fit this PC. Never over someone's own setup.
-        if (!settings.RecommendedShown && uri == null && !launch)
-        {
-            if (RecommendWindow.GraphicsUntouched(settings)) new RecommendWindow(settings).ShowDialog();
-            else { settings.RecommendedShown = true; settings.Save(); }
-        }
-
         Window w = uri != null || launch ? new LaunchWindow(settings, uri, standalone: true) : new HomeWindow(settings);
         MainWindow = w;
         w.Show();

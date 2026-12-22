@@ -329,5 +329,13 @@
  "You can change all of this later in Settings > Graphics.": "Puedes cambiar todo esto más tarde en Ajustes > Gráficos.",
  "Find servers for any game": "Buscar servidores de cualquier juego",
  "Recent games": "Juegos recientes",
- "All rights reserved.": "Todos los derechos reservados."
+ "All rights reserved.": "Todos los derechos reservados.",
+ "Frame rate and window": "Tasa de fotogramas y ventana",
+ "Discord and server location": "Discord y ubicación del servidor",
+ "General": "General",
+ "Launching, updates, Roblox installation and Discord.": "Inicio, actualizaciones, instalación de Roblox y Discord.",
+ "Launching": "Inicio",
+ "Roblox installation": "Instalación de Roblox",
+ "Advanced": "Avanzado",
+ "FastFlags and tools for experienced users.": "FastFlags y herramientas para usuarios avanzados."
 }

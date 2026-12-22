@@ -27,8 +27,8 @@ public partial class LaunchWindow : Window
         InitializeComponent();
         Theme.DarkTitleBar(this);
 
-        _install = _s.ForceReinstall || Bootstrapper.NewestInstalled() == null;
-        if (_install) EnterInstallMode(_s.ForceReinstall ? T("Reinstalling Roblox") : T("Installing Roblox"));
+        _install = Bootstrapper.NewestInstalled() == null;
+        if (_install) EnterInstallMode(T("Installing Roblox"));
     }
 
     // ------------------------------------------------------------ animation
@@ -154,16 +154,6 @@ public partial class LaunchWindow : Window
 
         try
         {
-            if (_s.ForceReinstall)
-            {
-                StatusText.Text = T("Reinstalling Roblox…");
-                foreach (var p in RobloxProcesses()) { try { p.Kill(); } catch { } }
-                await Task.Delay(800);
-                Bootstrapper.WipeVersions();
-                _s.ForceReinstall = false;
-                _s.Save();
-            }
-
             var progress = new Progress<InstallProgress>(OnProgress);
 
             string? dir;
@@ -172,9 +162,9 @@ public partial class LaunchWindow : Window
                 var version = await Bootstrapper.GetLatestVersionAsync();
                 dir = await Bootstrapper.EnsureInstalledAsync(version, progress);
                 if (_install) await ShowInstalled();
-                if (!_s.KeepOldVersions) Bootstrapper.CleanOldVersions(version);
+                Bootstrapper.CleanOldVersions(version);
             }
-            catch (Exception) when (_s.OfflineFallback && Bootstrapper.NewestInstalled() != null)
+            catch (Exception) when (Bootstrapper.NewestInstalled() != null) // offline: use the Roblox already installed
             {
                 StatusText.Text = T("Offline: using installed version…");
                 dir = Bootstrapper.NewestInstalled();

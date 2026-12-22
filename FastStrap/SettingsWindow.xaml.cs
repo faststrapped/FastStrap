@@ -61,18 +61,18 @@ public partial class SettingsWindow : Window
         _pages.Clear();
         _nav.Clear();
 
+        // 7 tabs. Some builders add a section to the tab before them instead of making their own.
         BuildGraphics();
-        BuildPerformance();
+        BuildPerformance();     // -> Graphics
         BuildOptimization();
         BuildFilters();
         BuildProfiles();
-        BuildIntegrations();
-        BuildBehavior();
-        BuildDeployment();
         BuildAppearance();
-        BuildFlags();
-        BuildTools();
-        BuildAbout();
+        BuildBehavior();        // General
+        BuildDeployment();      // -> General
+        BuildIntegrations();    // -> General
+        BuildFlags();           // Advanced
+        BuildTools();           // -> Advanced
 
         if (_nav.TryGetValue(select, out var rb)) rb.IsChecked = true;
     }
@@ -102,7 +102,6 @@ public partial class SettingsWindow : Window
             _w.QualityLevel = 10;
             _w.RemoveGrass = false;
             _w.DisableGrassMotion = false;
-            _w.GraySky = false;
             BuildPages("Graphics");
             StatusText.Text = T("Best visuals set. Press Save to keep it.");
         };
@@ -112,7 +111,7 @@ public partial class SettingsWindow : Window
         {
             var pc = PcInfo.Read();
             var pick = PcInfo.Suggest(pc);
-            RecommendWindow.ApplyPreset(_w, pick);
+            PcInfo.ApplyPreset(_w, pick);
             BuildPages("Graphics");
             var name = pick switch { "Performance" => T("Performance"), "Best" => T("Best visuals"), _ => T("Balanced") };
             StatusText.Text = F("{0} set for {1}. Press Save to keep it.", name, pc.Gpu);
@@ -136,9 +135,7 @@ public partial class SettingsWindow : Window
             Row("Remove grass", "Hides terrain grass.",
                 Toggle(() => _w.RemoveGrass, v => _w.RemoveGrass = v)),
             Row("Disable grass animation", "Stops grass swaying.",
-                Toggle(() => _w.DisableGrassMotion, v => _w.DisableGrassMotion = v)),
-            Row("Plain gray sky", "Replaces the sky with solid gray and removes stars.",
-                Toggle(() => _w.GraySky, v => _w.GraySky = v)));
+                Toggle(() => _w.DisableGrassMotion, v => _w.DisableGrassMotion = v)));
     }
 
     void BuildPerformance()
@@ -166,12 +163,10 @@ public partial class SettingsWindow : Window
             fps.Children.Add(b);
         }
 
-        AddPage("Performance", "\uE9D9", "Performance", "Frame rate and window behaviour.",
+        AddToPage("Graphics", Section("Frame rate and window"),
             Row("FPS cap", "Set through Roblox's own settings file. Leave empty to keep your current Roblox setting.", fps),
             Row("Disable DPI scaling", "Fixes blurry or oversized Roblox on high-DPI screens.",
-                Toggle(() => _w.DisableDpiScaling, v => _w.DisableDpiScaling = v)),
-            Row("Alt+Enter fullscreen fix", "Same fix Bloxstrap applies for flicker when toggling fullscreen.",
-                Toggle(() => _w.FixAltEnter, v => _w.FixAltEnter = v)));
+                Toggle(() => _w.DisableDpiScaling, v => _w.DisableDpiScaling = v)));
     }
 
     void BuildOptimization()
@@ -431,7 +426,7 @@ public partial class SettingsWindow : Window
             }
         };
 
-        AddPage("Integrations", "\uE71B", "Integrations", "Discord status and server location.", info,
+        AddToPage("General", Section("Discord and server location"), info,
             Row("Show what you're playing on Discord",
                 DiscordRpc.Available
                     ? "Your Discord profile shows the game you're in and for how long. Discord must be open."
@@ -483,11 +478,10 @@ public partial class SettingsWindow : Window
 
     void BuildBehavior()
     {
-        AddPage("Behavior", "\uE713", "Behavior", "How FastStrap acts when you launch Roblox.",
+        AddPage("General", "\uE713", "General", "Launching, updates, Roblox installation and Discord.",
+            Section("Launching"),
             Row("Close FastStrap after launch", "Exit FastStrap once Roblox has started. When off, the home screen comes back.",
                 Toggle(() => _w.CloseAfterLaunch, v => _w.CloseAfterLaunch = v)),
-            Row("Launch installed version if offline", "If the update check fails, start the newest Roblox you already have.",
-                Toggle(() => _w.OfflineFallback, v => _w.OfflineFallback = v)),
             Row("Update FastStrap automatically", "When you launch Roblox, FastStrap checks for a new version of itself and installs it first. Only takes updates from FastStrap's official GitHub page.",
                 Toggle(() => _w.AutoUpdate, v => _w.AutoUpdate = v)));
     }
@@ -501,11 +495,7 @@ public partial class SettingsWindow : Window
             MessageBox.Show(T("Done. Roblox links now open through FastStrap."), "FastStrap");
         };
 
-        AddPage("Deployment", "\uE896", "Deployment", "Change installation settings for Roblox and FastStrap.",
-            Row("Force Roblox reinstallation", "Roblox will be installed fresh on next launch.",
-                Toggle(() => _w.ForceReinstall, v => _w.ForceReinstall = v)),
-            Row("Keep old Roblox versions", "Don't delete older versions after an update. Uses more disk space.",
-                Toggle(() => _w.KeepOldVersions, v => _w.KeepOldVersions = v)),
+        AddToPage("General", Section("Roblox installation"),
             Row("Open Roblox links with FastStrap", "Makes the Play button on roblox.com start the game through FastStrap.", register));
     }
 
@@ -638,7 +628,7 @@ public partial class SettingsWindow : Window
             Style = (Style)FindResource("SubText"), Margin = new Thickness(0, 4, 0, 0)
         });
 
-        AddPage("FastFlags", "\uE7C1", "FastFlags", "Advanced: fine-tune the Roblox client.",
+        AddPage("Advanced", "\uE90F", "Advanced", "FastFlags and tools for experienced users.", Section("FastFlags"),
             new Border { Style = (Style)FindResource("CardBox"), Child = inner },
             new Border { Style = (Style)FindResource("CardBox"), Child = allowed });
     }
@@ -652,12 +642,8 @@ public partial class SettingsWindow : Window
 
     void BuildTools()
     {
-        AddPage("Tools", "\uE90F", "Tools", "Folders, cleanup and resets.",
+        AddToPage("Advanced", Section("Tools"),
             Row("FastStrap folder", "Settings and crash logs live here.", Tool("Open", () => OpenFolder(Bootstrapper.Root))),
-            Row("Roblox files", "Where FastStrap installs Roblox.", Tool("Open", () => OpenFolder(Bootstrapper.VersionsDir))),
-            Row("Show applied flags", "Opens the exact settings file FastStrap gave Roblox on its last launch.", Tool("Open", ShowFlagsFile)),
-            Row("Check last Roblox log", "Looks in Roblox's newest log for settings it refused.", Tool("Check", CheckLog)),
-            Row("Clear Roblox logs", "Deletes Roblox's log files to free space.", Tool("Clear", ClearLogs)),
             Row("Delete downloaded Roblox files", "Removes the installed Roblox. It re-downloads on next launch.", Tool("Delete", () =>
             {
                 if (MessageBox.Show(T("Delete the Roblox files FastStrap installed?"), "FastStrap", MessageBoxButton.YesNo) == MessageBoxResult.Yes)
@@ -679,47 +665,6 @@ public partial class SettingsWindow : Window
                 _skipPrompt = true;
                 Close();
             })));
-    }
-
-    void BuildAbout()
-    {
-        var sp = new StackPanel();
-        sp.Children.Add(new Image
-        {
-            Source = new System.Windows.Media.Imaging.BitmapImage(new Uri("pack://application:,,,/FastStrap.png")),
-            Width = 72, Height = 72, HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(0, 4, 0, 12)
-        });
-        sp.Children.Add(new TextBlock { Text = "FastStrap " + Updater.CurrentVersionText, FontSize = 16 });
-        sp.Children.Add(new TextBlock
-        {
-            Style = (Style)FindResource("SubText"), Margin = new Thickness(0, 6, 0, 0),
-            Text = T("A lightweight launcher for Roblox. It downloads the official client, applies your settings and starts the game. It never modifies the game itself. FastStrap is not made by or affiliated with Roblox. Use any third-party launcher at your own risk.")
-        });
-        var check = new Button
-        {
-            Content = T("Check for updates"), Style = (Style)FindResource("Btn"),
-            HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(0, 14, 0, 0)
-        };
-        check.Click += async (_, _) =>
-        {
-            check.IsEnabled = false;
-            var rel = await Updater.CheckAsync(8000);
-            check.IsEnabled = true;
-            if (rel == null)
-                MessageBox.Show(this, F("You're on the newest version ({0}), or GitHub couldn't be reached.", Updater.CurrentVersionText), "FastStrap");
-            else
-                MessageBox.Show(this, _orig.AutoUpdate
-                    ? F("Version {0} is out. It installs the next time you launch Roblox.", rel.Version.ToString(3))
-                    : F("Version {0} is out. It installs the next time you launch Roblox if \"Update FastStrap automatically\" is on (Behavior page).", rel.Version.ToString(3)),
-                    "FastStrap");
-        };
-        sp.Children.Add(check);
-        var link = new TextBlock { Text = "github.com/" + Updater.Repo, Cursor = System.Windows.Input.Cursors.Hand, Margin = new Thickness(0, 10, 0, 0) };
-        link.SetResourceReference(TextBlock.ForegroundProperty, "Accent");
-        link.MouseLeftButtonUp += (_, _) =>
-            Process.Start(new ProcessStartInfo("https://github.com/" + Updater.Repo) { UseShellExecute = true });
-        sp.Children.Add(link);
-        AddPage("About", "\uE946", "About", "", sp);
     }
 
     // ------------------------------------------------------------- plumbing
@@ -748,6 +693,13 @@ public partial class SettingsWindow : Window
         rb.Checked += (_, _) => ShowPage(name);
         NavPanel.Children.Add(rb);
         _nav[name] = rb;
+    }
+
+    /// Adds a section to a page that was already built (used to keep the number of tabs small).
+    void AddToPage(string name, params UIElement[] content)
+    {
+        var page = (StackPanel)_pages[name];
+        foreach (var c in content) page.Children.Add(c);
     }
 
     void ShowPage(string name)
@@ -832,53 +784,7 @@ public partial class SettingsWindow : Window
         Process.Start(new ProcessStartInfo("explorer.exe", $"\"{path}\"") { UseShellExecute = true });
     }
 
-    static void ClearLogs()
-    {
-        var dir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Roblox", "logs");
-        int n = 0;
-        if (Directory.Exists(dir))
-            foreach (var f in Directory.GetFiles(dir))
-                try { File.Delete(f); n++; } catch { }
-        MessageBox.Show(F("Deleted {0} log file(s).", n), "FastStrap");
-    }
-
     static bool RobloxRunning() => Process.GetProcessesByName("RobloxPlayerBeta").Length > 0;
-
-    void ShowFlagsFile()
-    {
-        var dir = Bootstrapper.NewestInstalled();
-        var path = dir == null ? null : Settings.FlagsPath(dir);
-        if (path == null || !File.Exists(path))
-        {
-            MessageBox.Show(T("No flags file yet. Either no flag-based settings are turned on, or Roblox hasn't been launched through FastStrap."), "FastStrap");
-            return;
-        }
-        Process.Start(new ProcessStartInfo("notepad.exe", $"\"{path}\"") { UseShellExecute = true });
-    }
-
-    void CheckLog()
-    {
-        var dir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Roblox", "logs");
-        var newest = Directory.Exists(dir)
-            ? new DirectoryInfo(dir).GetFiles("*.log").OrderByDescending(f => f.LastWriteTime).FirstOrDefault() : null;
-        if (newest == null) { MessageBox.Show(T("No Roblox log found yet. Launch Roblox once first."), "FastStrap"); return; }
-
-        string[] lines;
-        try
-        {
-            using var fs = new FileStream(newest.FullName, FileMode.Open, FileAccess.Read, FileShare.ReadWrite);
-            using var sr = new StreamReader(fs);
-            lines = sr.ReadToEnd().Split('\n');
-        }
-        catch (Exception ex) { MessageBox.Show(T("Couldn't read the log:") + " " + ex.Message, "FastStrap"); return; }
-
-        var denied = lines.Where(l => l.Contains("Denied local configuration", StringComparison.OrdinalIgnoreCase)).Select(l => l.Trim()).ToList();
-        var msg = F("Checked: {0}", newest.Name) + "\n\n";
-        msg += denied.Count == 0
-            ? T("Roblox did not report refusing any settings in this log.")
-            : F("Roblox refused {0} setting(s):", denied.Count) + "\n\n" + string.Join("\n", denied.Take(15).Select(l => l.Length > 160 ? l[..160] + "…" : l));
-        MessageBox.Show(msg, "FastStrap");
-    }
 
     bool Save()
     {

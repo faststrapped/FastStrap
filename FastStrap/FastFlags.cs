@@ -15,7 +15,6 @@ public class Settings
     public string ModelDetail { get; set; } = "Default";    // Default | Low | Balanced | High
     public bool RemoveGrass { get; set; } = false;
     public bool DisableGrassMotion { get; set; } = false;
-    public bool GraySky { get; set; } = false;
 
     // ---- Roblox's own settings file (GlobalBasicSettings_13.xml) ----
     public int FpsCap { get; set; } = 0;                    // 0 = leave Roblox's value alone
@@ -23,20 +22,15 @@ public class Settings
 
     // ---- Window / display (allowlisted flags) ----
     public bool DisableDpiScaling { get; set; } = false;
-    public bool FixAltEnter { get; set; } = false;
 
     // ---- Behaviour / deployment ----
     public bool CloseAfterLaunch { get; set; } = true;
-    public bool ForceReinstall { get; set; } = false;
-    public bool KeepOldVersions { get; set; } = false;
-    public bool OfflineFallback { get; set; } = true;
     public bool AutoUpdate { get; set; } = true;            // update FastStrap itself from GitHub on launch
 
     // ---- Appearance ----
     public string Accent { get; set; } = "Blue";
     public string Language { get; set; } = "en";            // see Loc.Languages; English is the default
     public bool LanguageChosen { get; set; } = false;       // false until the first-start language picker was shown
-    public bool RecommendedShown { get; set; } = false;     // first-start "recommended settings" offer was shown
     public bool ShowRecentGames { get; set; } = true;       // recent games row on the home screen
     public bool Amoled { get; set; } = false;                // kept for older settings files; ThemeMode wins
     public string ThemeMode { get; set; } = "";              // Dark | Light | AMOLED ("" = from Amoled)
@@ -166,9 +160,7 @@ public class Settings
             f["FIntFRMMaxGrassDistance"] = "0";
         }
         if (DisableGrassMotion) f["FIntGrassMovementReducedMotionFactor"] = "0";
-        if (GraySky) f["FFlagDebugSkyGray"] = "True";
         if (DisableDpiScaling) f["DFFlagDisableDPIScale"] = "True";
-        if (FixAltEnter) f["FFlagHandleAltEnterFullscreenManually"] = "False";
 
         foreach (var kv in ParseFlags(CustomFlags, out _)) f[kv.Key] = kv.Value;
         return f;
