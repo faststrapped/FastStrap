@@ -22,7 +22,7 @@ public static class Skies
 
     static string Folder => Path.Combine(Bootstrapper.Root, "Skies");
     static string MineDir => Path.Combine(Folder, "mine");
-    static string BuiltInDir(string id) => Path.Combine(Folder, "faststrap", id);
+    static string BuiltInDir(string id) => Path.Combine(Folder, "faststrap2", id);
     static string Backups => Path.Combine(Bootstrapper.Root, "SkyOriginal");
 
     public static readonly Sky[] BuiltIn =
