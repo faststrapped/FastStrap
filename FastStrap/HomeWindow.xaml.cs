@@ -32,7 +32,6 @@ public partial class HomeWindow : Window
             ShowRecent();
             if (w.LaunchRequested) StartLaunch(null);
         };
-        FindServersLink.Click += (_, _) => OpenServers(null);
         AboutLink.Click += (_, _) => new AboutWindow { Owner = this }.Show();
         DiscordLink.Click += (_, _) => OpenUrl("https://discord.gg/faststrap");
         ProfileBox.SelectionChanged += (_, _) => ProfileChosen();

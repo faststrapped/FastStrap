@@ -47,6 +47,8 @@ public partial class SettingsWindow : Window
         Closed += (_, _) => watch.Stop();
 
         SearchBox.TextChanged += (_, _) => Search(SearchBox.Text);
+        SearchBox.GotKeyboardFocus += (_, _) => SearchHint.Visibility = Visibility.Collapsed;
+        SearchBox.LostKeyboardFocus += (_, _) => SearchHint.Visibility = SearchBox.Text.Length == 0 ? Visibility.Visible : Visibility.Collapsed;
 
         Closed += (_, _) => Theme.Apply(_orig);
     }
@@ -749,7 +751,7 @@ public partial class SettingsWindow : Window
 
     void AddPage(string name, string glyph, string title, string sub, bool beta, params UIElement[] content)
     {
-        var page = new StackPanel();
+        var page = new StackPanel { Margin = new Thickness(0, 0, 0, 28) };
         var heading = new StackPanel { Orientation = Orientation.Horizontal, Tag = "head" };
         heading.Children.Add(new TextBlock { Text = T(title), Style = (Style)FindResource("PageTitle") });
         if (beta) { heading.Children.Add(BetaTag(12)); heading.Children.Add(RiskBadge(20)); }
@@ -793,7 +795,7 @@ public partial class SettingsWindow : Window
 
     void Search(string query)
     {
-        SearchHint.Visibility = query.Length == 0 ? Visibility.Visible : Visibility.Collapsed;
+        SearchHint.Visibility = query.Length == 0 && !SearchBox.IsKeyboardFocused ? Visibility.Visible : Visibility.Collapsed;
         var q = query.Trim().ToLowerInvariant();
         foreach (var page in _pages.Values.Cast<StackPanel>())
         {

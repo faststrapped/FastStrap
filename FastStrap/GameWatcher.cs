@@ -140,14 +140,22 @@ public static class GameWatcher
             var start = new DateTimeOffset(_joinedAt).ToUnixTimeSeconds();
             var activity = new Dictionary<string, object?> { ["timestamps"] = new { start } };
             var game = _s.DiscordShowGame ? await GameInfoAsync(placeId) : null;
+            var download = new { label = "Download FastStrap", url = "https://github.com/faststrapped/FastStrap/releases/latest" };
             if (game != null)
             {
                 activity["details"] = Trim(game.Name);
                 activity["state"] = Trim("by " + game.Creator);
-                if (game.Icon != null) activity["assets"] = new { large_image = game.Icon, large_text = Trim(game.Name) };
-                activity["buttons"] = new[] { new { label = "See game page", url = $"https://www.roblox.com/games/{placeId}" } };
+                activity["assets"] = game.Icon != null
+                    ? new { large_image = game.Icon, large_text = Trim(game.Name), small_image = "faststrap", small_text = "FastStrap" }
+                    : (object)new { large_image = "faststrap", large_text = "FastStrap" };
+                activity["buttons"] = new[] { download, new { label = "See game page", url = $"https://www.roblox.com/games/{placeId}" } };
             }
-            else activity["details"] = T("Playing Roblox");
+            else
+            {
+                activity["details"] = T("Playing Roblox");
+                activity["assets"] = new { large_image = "faststrap", large_text = "FastStrap" };
+                activity["buttons"] = new[] { download };
+            }
             await _rpc.SetActivityAsync(activity);
         }
 

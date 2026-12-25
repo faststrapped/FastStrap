@@ -31,7 +31,7 @@
       </DockPanel>
 
       <ScrollViewer Grid.Column="1" VerticalScrollBarVisibility="Auto">
-        <Grid x:Name="PageHost" Margin="16,14,32,24"/>
+        <StackPanel x:Name="PageHost" Margin="16,14,32,24"/>
       </ScrollViewer>
     </Grid>
 
