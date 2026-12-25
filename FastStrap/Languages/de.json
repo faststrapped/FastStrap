@@ -480,5 +480,10 @@
  "Roblox's allowed flags": "Roblox' erlaubte Flags",
  "The flags Roblox still uses. Anything else is ignored.": "Die Flags, die Roblox noch nutzt. Alles andere wird ignoriert.",
  "The sky couldn't be applied: {0}": "Der Himmel konnte nicht angewendet werden: {0}",
- "Couldn't find Roblox's sky files. Try again after Roblox updates.": "Roblox' Himmeldateien wurden nicht gefunden. Versuch es nach dem nächsten Roblox-Update erneut."
+ "Couldn't find Roblox's sky files. Try again after Roblox updates.": "Roblox' Himmeldateien wurden nicht gefunden. Versuch es nach dem nächsten Roblox-Update erneut.",
+ "Pick a 360° picture or a sky pack": "Wähle ein 360°-Bild oder ein Himmel-Paket",
+ "That zip doesn't contain a sky.": "Diese ZIP-Datei enthält keinen Himmel.",
+ "Pick a 360° picture (PNG or JPG) or a sky pack (.zip).": "Wähle ein 360°-Bild (PNG oder JPG) oder ein Himmel-Paket (.zip).",
+ "That picture is too small for a sky.": "Das Bild ist zu klein für einen Himmel.",
+ "To add your own sky, click Import sky and pick any 360° picture (the wide 2:1 kind). FastStrap turns it into a sky by itself. Sky packs (.zip) made for other launchers work too.": "Für deinen eigenen Himmel klick auf „Himmel importieren“ und wähle ein beliebiges 360°-Bild (das breite 2:1-Format). FastStrap macht daraus automatisch einen Himmel. Himmel-Pakete (.zip) für andere Launcher funktionieren auch."
 }

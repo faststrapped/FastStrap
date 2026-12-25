@@ -102,6 +102,117 @@ public static class Skies
         catch (Exception e) { return (null, e.Message); }
     }
 
+    public static (string? name, string? error) ImportFile(string file)
+    {
+        try
+        {
+            var ext = Path.GetExtension(file).ToLowerInvariant();
+            if (ext == ".zip")
+            {
+                var temp = Path.Combine(Path.GetTempPath(), "FastStrapSky_" + Guid.NewGuid().ToString("N"));
+                System.IO.Compression.ZipFile.ExtractToDirectory(file, temp);
+                try
+                {
+                    var dir = Directory.GetFiles(temp, "*.*", SearchOption.AllDirectories)
+                        .Where(f => f.EndsWith(".tex", StringComparison.OrdinalIgnoreCase) || FaceOf(f) != null && ImageExt.Contains(Path.GetExtension(f).ToLowerInvariant()))
+                        .Select(Path.GetDirectoryName).GroupBy(d => d).OrderByDescending(g => g.Count()).Select(g => g.Key).FirstOrDefault();
+                    if (dir == null) return (null, T("That zip doesn't contain a sky."));
+                    var named = Path.Combine(Path.GetTempPath(), "FastStrapSky_" + Guid.NewGuid().ToString("N"), Path.GetFileNameWithoutExtension(file));
+                    Directory.CreateDirectory(Path.GetDirectoryName(named)!);
+                    Directory.Move(dir!, named);
+                    return Import(named);
+                }
+                finally { try { Directory.Delete(temp, true); } catch { } }
+            }
+            if (ext == ".tex") return Import(Path.GetDirectoryName(file)!);
+            if (!ImageExt.Contains(ext)) return (null, T("Pick a 360° picture (PNG or JPG) or a sky pack (.zip)."));
+
+            var folder = Path.GetDirectoryName(file)!;
+            if (FaceOf(file) != null && Directory.GetFiles(folder).Count(f => FaceOf(f) != null && ImageExt.Contains(Path.GetExtension(f).ToLowerInvariant())) >= 6)
+                return Import(folder);
+
+            return ImportPanorama(file);
+        }
+        catch (Exception e) { return (null, e.Message); }
+    }
+
+    static (string? name, string? error) ImportPanorama(string file)
+    {
+        var (src, sw, sh) = LoadNative(file);
+        if (sw < 256 || sh < 128) return (null, T("That picture is too small for a sky."));
+
+        var baseName = Path.GetFileNameWithoutExtension(file);
+        var name = baseName; int n = 2;
+        while (Directory.Exists(Path.Combine(MineDir, name))) name = $"{baseName} {n++}";
+        var dest = Path.Combine(MineDir, name);
+        Directory.CreateDirectory(dest);
+
+        const int N = 1024;
+        foreach (var face in Faces)
+        {
+            var px = new byte[N * N * 4];
+            for (int row = 0; row < N; row++)
+            {
+                double v = 1 - (row + 0.5) / N * 2;
+                for (int col = 0; col < N; col++)
+                {
+                    double u = (col + 0.5) / N * 2 - 1;
+                    double x, y, z;
+                    switch (face)
+                    {
+                        case "ft": x = u; y = v; z = -1; break;
+                        case "bk": x = -u; y = v; z = 1; break;
+                        case "lf": x = 1; y = v; z = u; break;
+                        case "rt": x = -1; y = v; z = -u; break;
+                        case "up": x = v; y = 1; z = -u; break;
+                        default: x = v; y = -1; z = u; break;
+                    }
+                    double len = Math.Sqrt(x * x + y * y + z * z);
+                    double lon = Math.Atan2(x / len, -z / len), lat = Math.Asin(y / len);
+                    double fx = (lon / (2 * Math.PI) + 0.5) * sw - 0.5, fy = (0.5 - lat / Math.PI) * sh - 0.5;
+                    Sample(src, sw, sh, fx, fy, px, (row * N + col) * 4);
+                }
+            }
+            var bmp = BitmapSource.Create(N, N, 96, 96, PixelFormats.Bgra32, null, px, N * 4);
+            var enc = new PngBitmapEncoder();
+            enc.Frames.Add(BitmapFrame.Create(bmp));
+            using var fs = File.Create(Path.Combine(dest, face + ".png"));
+            enc.Save(fs);
+        }
+        return (name, null);
+    }
+
+    static void Sample(byte[] src, int w, int h, double fx, double fy, byte[] dst, int at)
+    {
+        int x0 = (int)Math.Floor(fx), y0 = (int)Math.Floor(fy);
+        double ax = fx - x0, ay = fy - y0;
+        int Wrap(int x) => ((x % w) + w) % w;
+        int Clamp(int y) => Math.Clamp(y, 0, h - 1);
+        int i00 = (Clamp(y0) * w + Wrap(x0)) * 4, i10 = (Clamp(y0) * w + Wrap(x0 + 1)) * 4;
+        int i01 = (Clamp(y0 + 1) * w + Wrap(x0)) * 4, i11 = (Clamp(y0 + 1) * w + Wrap(x0 + 1)) * 4;
+        for (int c = 0; c < 3; c++)
+        {
+            double top = src[i00 + c] * (1 - ax) + src[i10 + c] * ax;
+            double bottom = src[i01 + c] * (1 - ax) + src[i11 + c] * ax;
+            dst[at + c] = (byte)Math.Clamp(top * (1 - ay) + bottom * ay + 0.5, 0, 255);
+        }
+        dst[at + 3] = 255;
+    }
+
+    static (byte[] px, int w, int h) LoadNative(string path)
+    {
+        using var fs = File.OpenRead(path);
+        var dec = BitmapDecoder.Create(fs, BitmapCreateOptions.PreservePixelFormat, BitmapCacheOption.OnLoad);
+        BitmapSource src = dec.Frames[0];
+        if (src.PixelWidth > 8192)
+            src = new TransformedBitmap(src, new ScaleTransform(8192.0 / src.PixelWidth, 8192.0 / src.PixelWidth));
+        src = new FormatConvertedBitmap(src, PixelFormats.Bgra32, null, 0);
+        int w = src.PixelWidth, h = src.PixelHeight;
+        var px = new byte[w * h * 4];
+        src.CopyPixels(px, w * 4, 0);
+        return (px, w, h);
+    }
+
     public static void Delete(string name)
     {
         try { Directory.Delete(Path.Combine(MineDir, name), true); } catch { }

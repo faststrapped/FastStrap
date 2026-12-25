@@ -480,5 +480,10 @@
  "Roblox's allowed flags": "Flags autorisés par Roblox",
  "The flags Roblox still uses. Anything else is ignored.": "Les flags que Roblox utilise encore. Tout le reste est ignoré.",
  "The sky couldn't be applied: {0}": "Impossible d'appliquer le ciel : {0}",
- "Couldn't find Roblox's sky files. Try again after Roblox updates.": "Fichiers de ciel de Roblox introuvables. Réessayez après la prochaine mise à jour de Roblox."
+ "Couldn't find Roblox's sky files. Try again after Roblox updates.": "Fichiers de ciel de Roblox introuvables. Réessayez après la prochaine mise à jour de Roblox.",
+ "Pick a 360° picture or a sky pack": "Choisissez une image 360° ou un pack de ciel",
+ "That zip doesn't contain a sky.": "Ce zip ne contient pas de ciel.",
+ "Pick a 360° picture (PNG or JPG) or a sky pack (.zip).": "Choisissez une image 360° (PNG ou JPG) ou un pack de ciel (.zip).",
+ "That picture is too small for a sky.": "Cette image est trop petite pour un ciel.",
+ "To add your own sky, click Import sky and pick any 360° picture (the wide 2:1 kind). FastStrap turns it into a sky by itself. Sky packs (.zip) made for other launchers work too.": "Pour ajouter votre propre ciel, cliquez sur Importer un ciel et choisissez n'importe quelle image 360° (le format large 2:1). FastStrap la transforme en ciel tout seul. Les packs de ciel (.zip) faits pour d'autres lanceurs fonctionnent aussi."
 }

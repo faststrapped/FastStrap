@@ -686,9 +686,17 @@ public partial class SettingsWindow : Window
             add.Child = addText;
             add.MouseLeftButtonUp += (_, _) =>
             {
-                var dlg = new Microsoft.Win32.OpenFolderDialog { Title = T("Choose a folder with sky files") };
+                var dlg = new Microsoft.Win32.OpenFileDialog
+                {
+                    Title = T("Pick a 360° picture or a sky pack"),
+                    Filter = T("Skies") + " (*.png;*.jpg;*.jpeg;*.bmp;*.zip;*.tex)|*.png;*.jpg;*.jpeg;*.bmp;*.zip;*.tex|" + T("All files") + " (*.*)|*.*"
+                };
                 if (dlg.ShowDialog(this) != true) return;
-                var (name, err) = Skies.Import(dlg.FolderName);
+                System.Windows.Input.Mouse.OverrideCursor = System.Windows.Input.Cursors.Wait;
+                (string? name, string? err) result;
+                try { result = Skies.ImportFile(dlg.FileName); }
+                finally { System.Windows.Input.Mouse.OverrideCursor = null; }
+                var (name, err) = result;
                 if (err != null) { StatusText.Text = err; return; }
                 Fill();
                 Pick("my:" + name);
@@ -713,7 +721,7 @@ public partial class SettingsWindow : Window
         var help = new TextBlock
         {
             Style = (Style)FindResource("SubText"), TextWrapping = TextWrapping.Wrap, Margin = new Thickness(4, 6, 0, 0),
-            Text = T("To import your own sky, pick a folder with 6 pictures named back, down, front, left, right and up (PNG or JPG), or a folder of Roblox sky files (.tex) from a sky pack.")
+            Text = T("To add your own sky, click Import sky and pick any 360° picture (the wide 2:1 kind). FastStrap turns it into a sky by itself. Sky packs (.zip) made for other launchers work too.")
         };
 
         AddPage("Skies", "\uE753", "Skies", "Change the sky you see in Roblox.", true, warn, card, help);
