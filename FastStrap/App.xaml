@@ -18,12 +18,17 @@
     <SolidColorBrush x:Key="NavHover" Color="#2A2A2A"/>
     <SolidColorBrush x:Key="NavChecked" Color="#2D2D2D"/>
     <SolidColorBrush x:Key="Footer" Color="#1C1C1C"/>
+    <SolidColorBrush x:Key="Menu" Color="#2B2B2B"/>
+    <SolidColorBrush x:Key="SolidBg" Color="#202020"/>
+    <SolidColorBrush x:Key="Rim" Color="#3D3D3D"/>
+    <CornerRadius x:Key="CardRadius">6</CornerRadius>
+    <CornerRadius x:Key="BtnRadius">4</CornerRadius>
 
     <Style x:Key="CardBox" TargetType="Border">
       <Setter Property="Background" Value="{DynamicResource Card}"/>
-      <Setter Property="BorderBrush" Value="{DynamicResource Stroke}"/>
+      <Setter Property="BorderBrush" Value="{DynamicResource Rim}"/>
       <Setter Property="BorderThickness" Value="1"/>
-      <Setter Property="CornerRadius" Value="6"/>
+      <Setter Property="CornerRadius" Value="{DynamicResource CardRadius}"/>
       <Setter Property="Padding" Value="18,14"/>
       <Setter Property="Margin" Value="0,0,0,8"/>
     </Style>
@@ -38,8 +43,8 @@
       <Setter Property="Template">
         <Setter.Value>
           <ControlTemplate TargetType="Button">
-            <Border x:Name="bd" Background="{TemplateBinding Background}" BorderBrush="{DynamicResource Stroke}"
-                    BorderThickness="1" CornerRadius="6" Padding="{TemplateBinding Padding}">
+            <Border x:Name="bd" Background="{TemplateBinding Background}" BorderBrush="{DynamicResource Rim}"
+                    BorderThickness="1" CornerRadius="{DynamicResource CardRadius}" Padding="{TemplateBinding Padding}">
               <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="Center"/>
             </Border>
             <ControlTemplate.Triggers>
@@ -59,13 +64,13 @@
       <Setter Property="Padding" Value="16,7"/>
       <Setter Property="Margin" Value="8,0,0,0"/>
       <Setter Property="MinHeight" Value="32"/>
-      <Setter Property="BorderBrush" Value="{DynamicResource Stroke}"/>
+      <Setter Property="BorderBrush" Value="{DynamicResource Rim}"/>
       <Setter Property="BorderThickness" Value="1"/>
       <Setter Property="Template">
         <Setter.Value>
           <ControlTemplate TargetType="Button">
             <Border x:Name="bd" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
-                    BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="4" Padding="{TemplateBinding Padding}">
+                    BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="{DynamicResource BtnRadius}" Padding="{TemplateBinding Padding}">
               <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
             </Border>
             <ControlTemplate.Triggers>
@@ -101,7 +106,7 @@
       <Setter Property="Template">
         <Setter.Value>
           <ControlTemplate TargetType="Button">
-            <Border x:Name="bd" Background="{TemplateBinding Background}" CornerRadius="6">
+            <Border x:Name="bd" Background="{TemplateBinding Background}" CornerRadius="{DynamicResource CardRadius}">
               <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
             </Border>
             <ControlTemplate.Triggers>
@@ -126,7 +131,7 @@
         <Setter.Value>
           <ControlTemplate TargetType="RadioButton">
             <Grid>
-              <Border x:Name="bd" CornerRadius="4" Background="Transparent" Padding="{TemplateBinding Padding}">
+              <Border x:Name="bd" CornerRadius="{DynamicResource BtnRadius}" Background="Transparent" Padding="{TemplateBinding Padding}">
                 <ContentPresenter VerticalAlignment="Center"/>
               </Border>
               <Border x:Name="bar" Width="3" Height="16" CornerRadius="2" Background="{DynamicResource Accent}"
@@ -153,7 +158,7 @@
       <Setter Property="Template">
         <Setter.Value>
           <ControlTemplate TargetType="RadioButton">
-            <Border x:Name="bd" CornerRadius="4" Background="{DynamicResource Control}" BorderBrush="{DynamicResource Stroke}" BorderThickness="1" Padding="14,6">
+            <Border x:Name="bd" CornerRadius="{DynamicResource BtnRadius}" Background="{DynamicResource Control}" BorderBrush="{DynamicResource Rim}" BorderThickness="1" Padding="14,6">
               <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
             </Border>
             <ControlTemplate.Triggers>
@@ -199,8 +204,8 @@
       <Setter Property="Template">
         <Setter.Value>
           <ControlTemplate TargetType="ToggleButton">
-            <Border x:Name="bd" Background="{DynamicResource Control}" BorderBrush="{DynamicResource Stroke}"
-                    BorderThickness="1,1,1,2" CornerRadius="4">
+            <Border x:Name="bd" Background="{DynamicResource Control}" BorderBrush="{DynamicResource Rim}"
+                    BorderThickness="1" CornerRadius="{DynamicResource BtnRadius}">
               <TextBlock Text="&#xE70D;" FontFamily="Segoe MDL2 Assets" FontSize="10" Foreground="{DynamicResource Sub}"
                          HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,12,0"/>
             </Border>
@@ -228,7 +233,7 @@
                                 VerticalAlignment="Center" Margin="11,0,32,0"/>
               <Popup IsOpen="{TemplateBinding IsDropDownOpen}" Placement="Bottom" AllowsTransparency="True"
                      Focusable="False" PopupAnimation="Fade">
-                <Border Background="{DynamicResource Card}" BorderBrush="{DynamicResource Stroke}" BorderThickness="1"
+                <Border Background="{DynamicResource Menu}" BorderBrush="{DynamicResource Stroke}" BorderThickness="1"
                         CornerRadius="6" Padding="4" Margin="0,4,0,0"
                         MinWidth="{Binding ActualWidth, RelativeSource={RelativeSource TemplatedParent}}">
                   <ScrollViewer MaxHeight="280" VerticalScrollBarVisibility="Auto">
@@ -301,7 +306,7 @@
       <Setter Property="Template">
         <Setter.Value>
           <ControlTemplate TargetType="TextBox">
-            <Border Background="{DynamicResource Control}" BorderBrush="{DynamicResource Stroke}" BorderThickness="1,1,1,2" CornerRadius="4"
+            <Border Background="{DynamicResource Control}" BorderBrush="{DynamicResource Rim}" BorderThickness="1" CornerRadius="{DynamicResource BtnRadius}"
                     Padding="{TemplateBinding Padding}">
               <ScrollViewer x:Name="PART_ContentHost" Padding="0" Margin="0" Focusable="False"
                             HorizontalScrollBarVisibility="Hidden" VerticalScrollBarVisibility="Hidden"
@@ -318,7 +323,7 @@
       <Setter Property="Template">
         <Setter.Value>
           <ControlTemplate TargetType="ContextMenu">
-            <Border Background="{DynamicResource Card}" BorderBrush="{DynamicResource Stroke}" BorderThickness="1"
+            <Border Background="{DynamicResource Menu}" BorderBrush="{DynamicResource Stroke}" BorderThickness="1"
                     CornerRadius="8" Padding="4" MinWidth="170">
               <StackPanel IsItemsHost="True" KeyboardNavigation.DirectionalNavigation="Cycle"/>
             </Border>

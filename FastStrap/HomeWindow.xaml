@@ -62,8 +62,8 @@
     <DockPanel Grid.Column="2" x:Name="RecentPanel">
       <TextBlock DockPanel.Dock="Top" Text="{l:Tr 'Recent games'}" FontSize="18" FontWeight="SemiBold" Margin="0,6,0,12"/>
       <TextBlock x:Name="RecentStatus" DockPanel.Dock="Top" Style="{StaticResource SubText}" FontSize="13"/>
-      <Border VerticalAlignment="Top" Background="{DynamicResource Card}" BorderBrush="{DynamicResource CardLine}"
-              BorderThickness="1" CornerRadius="6" x:Name="RecentBox">
+      <Border VerticalAlignment="Top" Background="{DynamicResource Card}" BorderBrush="{DynamicResource Rim}"
+              BorderThickness="1" CornerRadius="{DynamicResource CardRadius}" x:Name="RecentBox">
         <ScrollViewer VerticalScrollBarVisibility="Auto">
           <StackPanel x:Name="RecentGames"/>
         </ScrollViewer>

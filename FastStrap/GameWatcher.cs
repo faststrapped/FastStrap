@@ -314,7 +314,7 @@ public sealed class Toast : Window
             CornerRadius = new CornerRadius(8), BorderThickness = new Thickness(1),
             Padding = new Thickness(14, 12, 18, 12), Child = row, MinWidth = 240
         };
-        card.SetResourceReference(Border.BackgroundProperty, "Card");
+        card.SetResourceReference(Border.BackgroundProperty, "Menu");
         card.SetResourceReference(Border.BorderBrushProperty, "Stroke");
         Content = card;
 

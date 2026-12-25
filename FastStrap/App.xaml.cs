@@ -5,6 +5,7 @@ using System.Linq;
 using System.Runtime.InteropServices;
 using System.Threading.Tasks;
 using System.Windows;
+using System.Windows.Controls;
 using System.Windows.Interop;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
@@ -126,6 +127,14 @@ static class Theme
         Set("Fg", light ? "#1A1A1A" : "#FFFFFF");
         Set("Sub", light ? "#5C5C5C" : "#A0A0A0");
         Set("SwitchThumb", light ? "#5C5C5C" : "#CFCFCF");
+
+        var res = Application.Current.Resources;
+        res["SolidBg"] = res["Bg"];
+        res["Menu"] = res["Card"];
+
+        res["Rim"] = res["Stroke"];
+        res["CardRadius"] = new CornerRadius(6);
+        res["BtnRadius"] = new CornerRadius(4);
 
         _darkTitle = !light;
         foreach (Window w in Application.Current.Windows) SetTitleBar(w);

@@ -5,7 +5,7 @@
         Width="460" SizeToContent="Height" WindowStyle="None" AllowsTransparency="True" Background="Transparent"
         ResizeMode="NoResize" ShowInTaskbar="False" WindowStartupLocation="CenterOwner"
         TextElement.Foreground="{DynamicResource Fg}" FontFamily="Segoe UI" FontSize="14">
-  <Border Background="{DynamicResource Card}" BorderBrush="{DynamicResource Stroke}" BorderThickness="1" CornerRadius="8" Margin="12">
+  <Border Background="{DynamicResource Menu}" BorderBrush="{DynamicResource Stroke}" BorderThickness="1" CornerRadius="8" Margin="12">
     <Border.Effect>
       <DropShadowEffect BlurRadius="24" ShadowDepth="4" Opacity="0.45" Color="Black"/>
     </Border.Effect>

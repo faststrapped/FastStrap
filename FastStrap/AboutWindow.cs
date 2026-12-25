@@ -133,7 +133,7 @@ public sealed class AboutWindow : Window
             Margin = new Thickness(24),
             Effect = new DropShadowEffect { BlurRadius = 28, ShadowDepth = 6, Opacity = 0.45, Color = Colors.Black, Direction = 270 }
         };
-        card.SetResourceReference(Border.BackgroundProperty, "Bg");
+        card.SetResourceReference(Border.BackgroundProperty, "SolidBg");
         card.SetResourceReference(Border.BorderBrushProperty, "Stroke");
         card.MouseLeftButtonDown += (_, e) => { if (e.ButtonState == MouseButtonState.Pressed) DragMove(); };
         Content = card;

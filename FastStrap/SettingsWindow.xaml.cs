@@ -950,20 +950,21 @@ public partial class SettingsWindow : Window
                 : T("Saved and applied. Changes take effect next time Roblox starts.");
         }
 
-        if (languageChanged) OfferRestartForLanguage();
+        if (languageChanged)
+            OfferRestart("FastStrap needs to restart to switch the language. Restart now?", "The new language is used the next time FastStrap starts.");
         return true;
     }
 
-    void OfferRestartForLanguage()
+    void OfferRestart(string question, string later)
     {
         Loc.Load(_orig.Language);
         bool busy = !Optimizer.Session.IsCompleted || !Filters.Session.IsCompleted || !GameWatcher.Session.IsCompleted || !AfkWarning.Session.IsCompleted || !PlayHelpers.Session.IsCompleted;
         if (busy)
         {
-            MessageBox.Show(this, T("The new language is used the next time FastStrap starts."), "FastStrap");
+            MessageBox.Show(this, T(later), "FastStrap");
             return;
         }
-        if (MessageBox.Show(this, T("FastStrap needs to restart to switch the language. Restart now?"), "FastStrap",
+        if (MessageBox.Show(this, T(question), "FastStrap",
                 MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes) return;
         try { Process.Start(new ProcessStartInfo(Environment.ProcessPath!) { UseShellExecute = false }); } catch { return; }
         _skipPrompt = true;

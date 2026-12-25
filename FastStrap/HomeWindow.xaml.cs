@@ -172,9 +172,9 @@ public partial class HomeWindow : Window
 
         var root = new Border { Height = 64, Padding = new Thickness(12, 0, 14, 0), Child = g, BorderThickness = new Thickness(0, 0, 0, last ? 0 : 1) };
         root.SetResourceReference(Border.BorderBrushProperty, "CardLine");
-        root.SetResourceReference(Border.BackgroundProperty, "Card");
-        root.MouseEnter += (_, _) => root.SetResourceReference(Border.BackgroundProperty, "CardHover");
-        root.MouseLeave += (_, _) => root.SetResourceReference(Border.BackgroundProperty, "Card");
+        root.Background = Brushes.Transparent;
+        root.MouseEnter += (_, _) => root.SetResourceReference(Border.BackgroundProperty, "NavHover");
+        root.MouseLeave += (_, _) => root.Background = Brushes.Transparent;
 
         var menu = new ContextMenu();
         void Item(string label, Action act)
