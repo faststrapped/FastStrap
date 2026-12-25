@@ -825,43 +825,200 @@ public partial class SettingsWindow : Window
 
     void BuildFlags()
     {
-        var box = new TextBox
-        {
-            Style = (Style)FindResource("Input"), AcceptsReturn = true, TextWrapping = TextWrapping.Wrap,
-            Height = 200, VerticalContentAlignment = VerticalAlignment.Top, FontFamily = new FontFamily("Consolas"),
-            Text = _w.CustomFlags
-        };
-        box.TextChanged += (_, _) => _w.CustomFlags = box.Text;
+        var flags = Settings.ParseFlags(_w.CustomFlags, out _, true).ToList();
+        var selected = new HashSet<string>();
+        var rows = new StackPanel();
+        var empty = new TextBlock { Style = (Style)FindResource("SubText"), Margin = new Thickness(14, 18, 14, 18), HorizontalAlignment = HorizontalAlignment.Center };
+        var count = new TextBlock { Style = (Style)FindResource("SubText"), VerticalAlignment = VerticalAlignment.Center };
+        var search = new TextBox { Style = (Style)FindResource("Input"), Height = 34, VerticalContentAlignment = VerticalAlignment.Center, Padding = new Thickness(32, 0, 10, 0) };
+        Button removeSel = null!;
 
-        var check = new Button { Content = T("Check flags"), Style = (Style)FindResource("Btn"), HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(0, 12, 0, 0) };
-        check.Click += (_, _) =>
+        void Store()
         {
-            var ok = Settings.ParseFlags(_w.CustomFlags, out var bad);
-            MessageBox.Show(F("{0} flag(s) accepted.", ok.Count) +
-                (bad.Count > 0 ? "\n\n" + T("Not on the allowed list (ignored):") + "\n" + string.Join("\n", bad) : ""), "FastStrap");
-        };
+            _w.CustomFlags = string.Join("\n", flags.Select(kv => kv.Key + "=" + kv.Value));
+        }
 
-        var inner = new StackPanel();
-        inner.Children.Add(new TextBlock { Text = T("Custom FastFlags") });
-        inner.Children.Add(new TextBlock
+        string Json() => "{\n" + string.Join(",\n", flags.Select(kv =>
+            "  " + System.Text.Json.JsonSerializer.Serialize(kv.Key) + ": " + System.Text.Json.JsonSerializer.Serialize(kv.Value))) + "\n}";
+
+        void Merge(IEnumerable<KeyValuePair<string, string>> add)
         {
-            Text = T("One per line, like  FIntDebugForceMSAASamples=4. Only flags on Roblox's allowed list are used. Roblox silently ignores everything else, so FastStrap leaves it out."),
-            Style = (Style)FindResource("SubText"), Margin = new Thickness(0, 2, 0, 10)
+            foreach (var kv in add)
+            {
+                int at = flags.FindIndex(f => f.Key.Equals(kv.Key, StringComparison.OrdinalIgnoreCase));
+                if (at >= 0) flags[at] = kv; else flags.Add(kv);
+            }
+            Store(); Fill();
+        }
+
+        void Fill()
+        {
+            rows.Children.Clear();
+            var q = search.Text.Trim();
+            var shown = flags.Where(f => q.Length == 0 || f.Key.Contains(q, StringComparison.OrdinalIgnoreCase)).ToList();
+            selected.RemoveWhere(k => flags.All(f => f.Key != k));
+            int unlisted = flags.Count(f => !Settings.Allowed.Contains(f.Key));
+            count.Text = flags.Count == 0 ? "" : F("{0} flags", flags.Count) + (unlisted > 0 ? " · " + F("{0} not on Roblox's list", unlisted) : "");
+            removeSel.IsEnabled = selected.Count > 0;
+
+            if (shown.Count == 0)
+            {
+                empty.Text = flags.Count == 0 ? T("No FastFlags yet. Click Add to create one.") : T("No flags match your search.");
+                rows.Children.Add(empty);
+                return;
+            }
+            for (int i = 0; i < shown.Count; i++)
+            {
+                var (name, value) = (shown[i].Key, shown[i].Value);
+                var pick = new CheckBox { IsChecked = selected.Contains(name), VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 12, 0) };
+                pick.Checked += (_, _) => { selected.Add(name); removeSel.IsEnabled = true; };
+                pick.Unchecked += (_, _) => { selected.Remove(name); removeSel.IsEnabled = selected.Count > 0; };
+
+                var nameRow = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center };
+                nameRow.Children.Add(new TextBlock { Text = name, FontFamily = new FontFamily("Consolas"), FontSize = 13, TextTrimming = TextTrimming.CharacterEllipsis, VerticalAlignment = VerticalAlignment.Center });
+                if (!Settings.Allowed.Contains(name))
+                {
+                    var badge = RiskBadge(16);
+                    ((FrameworkElement)badge).ToolTip = T("Use at own risk. This flag isn't on Roblox's allowed list, so Roblox will probably ignore it.");
+                    nameRow.Children.Add(badge);
+                }
+
+                var val = new TextBox
+                {
+                    Style = (Style)FindResource("Input"), Text = value, Width = 150, Height = 30, FontFamily = new FontFamily("Consolas"), FontSize = 13,
+                    VerticalContentAlignment = VerticalAlignment.Center, Padding = new Thickness(8, 0, 8, 0)
+                };
+                val.LostFocus += (_, _) =>
+                {
+                    int at = flags.FindIndex(f => f.Key == name);
+                    var v = Settings.NormalizeFlagValue(val.Text.Trim());
+                    if (at >= 0 && v.Length > 0) { flags[at] = new(name, v); val.Text = v; Store(); }
+                    else val.Text = at >= 0 ? flags[at].Value : val.Text;
+                };
+
+                var del = new Button { Content = "\uE711", FontFamily = new FontFamily("Segoe MDL2 Assets"), FontSize = 11, Style = (Style)FindResource("QuietBtn"), Margin = new Thickness(6, 0, 0, 0), ToolTip = T("Remove") };
+                del.Click += (_, _) => { flags.RemoveAll(f => f.Key == name); selected.Remove(name); Store(); Fill(); };
+
+                var g = new Grid { Margin = new Thickness(14, 6, 8, 6) };
+                g.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+                g.ColumnDefinitions.Add(new ColumnDefinition());
+                g.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+                g.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+                g.Children.Add(pick);
+                Grid.SetColumn(nameRow, 1); g.Children.Add(nameRow);
+                Grid.SetColumn(val, 2); g.Children.Add(val);
+                Grid.SetColumn(del, 3); g.Children.Add(del);
+                var row = new Border { Child = g, BorderThickness = new Thickness(0, 1, 0, 0) };
+                row.SetResourceReference(Border.BorderBrushProperty, "CardLine");
+                rows.Children.Add(row);
+            }
+        }
+
+        Button Bar(string glyph, string label, Action act, bool accent = false)
+        {
+            var sp = new StackPanel { Orientation = Orientation.Horizontal };
+            sp.Children.Add(new TextBlock { Text = glyph, FontFamily = new FontFamily("Segoe MDL2 Assets"), FontSize = 12, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 8, 0) });
+            sp.Children.Add(new TextBlock { Text = T(label), VerticalAlignment = VerticalAlignment.Center });
+            var b = new Button { Content = sp, Style = (Style)FindResource(accent ? "AccentBtn" : "Btn"), Margin = new Thickness(0, 0, 8, 8), Padding = new Thickness(12, 6, 14, 6) };
+            b.Click += (_, _) => act();
+            return b;
+        }
+
+        var add = Bar("\uE710", "Add", () =>
+        {
+            var dlg = new FlagDialog { Owner = this };
+            if (dlg.ShowDialog() == true) Merge(dlg.Result);
+        }, true);
+        removeSel = Bar("\uE74D", "Remove selected", () => { flags.RemoveAll(f => selected.Contains(f.Key)); selected.Clear(); Store(); Fill(); });
+        var removeAll = Bar("\uE894", "Remove all", () =>
+        {
+            if (flags.Count == 0) return;
+            if (MessageBox.Show(this, T("Remove all custom FastFlags?"), "FastStrap", MessageBoxButton.YesNo) != MessageBoxResult.Yes) return;
+            flags.Clear(); selected.Clear(); Store(); Fill();
         });
-        inner.Children.Add(box);
-        inner.Children.Add(check);
-
-        var allowed = new StackPanel();
-        allowed.Children.Add(new TextBlock { Text = T("Allowed flags") });
-        allowed.Children.Add(new TextBlock
+        var copy = Bar("\uE8C8", "Copy all", () =>
         {
-            Text = string.Join(", ", Settings.Allowed.OrderBy(x => x)),
-            Style = (Style)FindResource("SubText"), Margin = new Thickness(0, 4, 0, 0)
+            try { Clipboard.SetText(Json()); StatusText.Text = T("FastFlags copied as JSON."); } catch { }
+        });
+        var export = Bar("\uEDE1", "Export", () =>
+        {
+            var dlg = new Microsoft.Win32.SaveFileDialog { FileName = "FastFlags.json", Filter = "JSON (*.json)|*.json" };
+            if (dlg.ShowDialog(this) != true) return;
+            try { File.WriteAllText(dlg.FileName, Json()); StatusText.Text = T("FastFlags exported."); } catch (Exception e) { StatusText.Text = e.Message; }
+        });
+        var import = Bar("\uE8B5", "Import", () =>
+        {
+            var dlg = new Microsoft.Win32.OpenFileDialog { Filter = T("FastFlag files") + " (*.json;*.txt)|*.json;*.txt|" + T("All files") + " (*.*)|*.*" };
+            if (dlg.ShowDialog(this) != true) return;
+            try
+            {
+                var list = FlagDialog.Parse(File.ReadAllText(dlg.FileName), out var err);
+                if (err != null) { StatusText.Text = err; return; }
+                Merge(list);
+                StatusText.Text = F("Imported {0} flags.", list.Count);
+            }
+            catch (Exception e) { StatusText.Text = e.Message; }
         });
 
+        var toolbar = new WrapPanel();
+        foreach (var b in new[] { add, removeSel, removeAll, copy, export, import }) toolbar.Children.Add(b);
+
+        var searchBox = new Grid { Margin = new Thickness(0, 4, 0, 12) };
+        searchBox.Children.Add(search);
+        var glass = new TextBlock { Text = "\uE721", FontFamily = new FontFamily("Segoe MDL2 Assets"), FontSize = 12, IsHitTestVisible = false, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(11, 0, 0, 0) };
+        glass.SetResourceReference(TextBlock.ForegroundProperty, "Sub");
+        var hint = new TextBlock { Text = T("Search flags"), FontSize = 13, IsHitTestVisible = false, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(32, 0, 0, 0) };
+        hint.SetResourceReference(TextBlock.ForegroundProperty, "Sub");
+        searchBox.Children.Add(glass); searchBox.Children.Add(hint);
+        search.TextChanged += (_, _) => { hint.Visibility = search.Text.Length == 0 ? Visibility.Visible : Visibility.Collapsed; Fill(); };
+
+        var head = new Grid { Margin = new Thickness(14, 8, 8, 8) };
+        head.ColumnDefinitions.Add(new ColumnDefinition());
+        head.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(186) });
+        var hn = new TextBlock { Text = T("Name"), FontSize = 12, FontWeight = FontWeights.SemiBold, Margin = new Thickness(26, 0, 0, 0) };
+        var hv = new TextBlock { Text = T("Value"), FontSize = 12, FontWeight = FontWeights.SemiBold };
+        hn.SetResourceReference(TextBlock.ForegroundProperty, "Sub"); hv.SetResourceReference(TextBlock.ForegroundProperty, "Sub");
+        head.Children.Add(hn); Grid.SetColumn(hv, 1); head.Children.Add(hv);
+
+        var table = new Border { CornerRadius = new CornerRadius(6), BorderThickness = new Thickness(1), ClipToBounds = true };
+        table.SetResourceReference(Border.BorderBrushProperty, "CardLine");
+        table.SetResourceReference(Border.BackgroundProperty, "Control");
+        var tableStack = new StackPanel();
+        tableStack.Children.Add(head);
+        tableStack.Children.Add(new ScrollViewer { MaxHeight = 360, VerticalScrollBarVisibility = ScrollBarVisibility.Auto, Content = rows });
+        table.Child = tableStack;
+
+        var titleRow = new DockPanel { Margin = new Thickness(0, 0, 0, 12) };
+        DockPanel.SetDock(count, Dock.Right); titleRow.Children.Add(count);
+        var t = new StackPanel { Orientation = Orientation.Horizontal };
+        t.Children.Add(new TextBlock { Text = T("FastFlag editor"), FontSize = 15, FontWeight = FontWeights.SemiBold, VerticalAlignment = VerticalAlignment.Center });
+        t.Children.Add(RiskBadge(18));
+        titleRow.Children.Add(t);
+
+        var editor = new StackPanel();
+        editor.Children.Add(titleRow);
+        editor.Children.Add(toolbar);
+        editor.Children.Add(searchBox);
+        editor.Children.Add(table);
+
+        var info = new Border
+        {
+            Style = (Style)FindResource("CardBox"),
+            BorderBrush = new SolidColorBrush(Color.FromRgb(0xFF, 0x9F, 0x1A)),
+            Child = new TextBlock
+            {
+                Style = (Style)FindResource("SubText"), TextWrapping = TextWrapping.Wrap,
+                Text = T("Use at own risk. You can add any FastFlag here. Since September 2025 Roblox only uses flags on its allowed list and ignores the rest, so flags marked ! will probably do nothing. Wrong values can make Roblox look or run worse; remove the flag to undo it.")
+            }
+        };
+
+        var allowedList = new TextBlock { Text = string.Join(", ", Settings.Allowed.OrderBy(x => x)), Style = (Style)FindResource("SubText"), TextWrapping = TextWrapping.Wrap, FontFamily = new FontFamily("Consolas"), FontSize = 12, Margin = new Thickness(18, 10, 18, 14) };
+
+        Fill();
         AddPage("Advanced", "\uE90F", "Advanced", "FastFlags and tools for experienced users.", Section("FastFlags"),
-            new Border { Style = (Style)FindResource("CardBox"), Child = inner },
-            new Border { Style = (Style)FindResource("CardBox"), Child = allowed });
+            info,
+            new Border { Style = (Style)FindResource("CardBox"), Child = editor, Tag = "row|" + (T("FastFlag editor") + " fastflags flags").ToLowerInvariant() },
+            Fold("Roblox's allowed flags", "The flags Roblox still uses. Anything else is ignored.", allowedList));
     }
 
     Button Tool(string label, Action act)
@@ -1074,9 +1231,6 @@ public partial class SettingsWindow : Window
 
     bool Save()
     {
-        Settings.ParseFlags(_w.CustomFlags, out var bad);
-        if (bad.Count > 0)
-            MessageBox.Show(T("These custom flags aren't on Roblox's allowed list, so Roblox would ignore them. They won't be used:") + "\n\n" + string.Join("\n", bad), "FastStrap");
         _w.BackgroundImage = Theme.StoreBackground(_w.BackgroundImage);
         if (_w.ActiveProfile != "" && !Profiles.Matches(_w.ActiveProfile, _w)) _w.ActiveProfile = "";
         bool languageChanged = _w.Language != _orig.Language;

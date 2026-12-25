@@ -15,7 +15,7 @@ public static class Skies
     public record Sky(string Id, string Name);
 
     const string Online = "https://raw.githubusercontent.com/faststrapped/FastStrap/HEAD/Skies/";
-    const string SkyPath = @"PlatformContent\pc\textures\sky";
+    static readonly string[] SkyPaths = { @"content\sky", @"PlatformContent\pc\textures\sky" };
     static readonly HttpClient Http = new() { Timeout = TimeSpan.FromSeconds(30) };
     static readonly string[] Faces = { "bk", "dn", "ft", "lf", "rt", "up" };
     static readonly string[] ImageExt = { ".png", ".jpg", ".jpeg", ".bmp" };
@@ -140,8 +140,9 @@ public static class Skies
     {
         try
         {
-            var target = Path.Combine(versionDir, SkyPath);
-            if (!Directory.Exists(target)) return null;
+            var target = SkyPaths.Select(p => Path.Combine(versionDir, p))
+                .FirstOrDefault(p => Directory.Exists(p) && Directory.GetFiles(p).Any(f => Path.GetFileNameWithoutExtension(f).Contains("_bk", StringComparison.OrdinalIgnoreCase)));
+            if (target == null) return T("Couldn't find Roblox's sky files. Try again after Roblox updates.");
             var backup = Path.Combine(Backups, Path.GetFileName(versionDir));
             var src = SourceDir(choice);
             bool on = src != null && Directory.Exists(src) && Directory.GetFiles(src).Length > 0;

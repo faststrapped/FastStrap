@@ -101,7 +101,10 @@ public class Settings
 
     public Settings Clone() { var c = new Settings(); c.CopyFrom(this); return c; }
 
-    public static Dictionary<string, string> ParseFlags(string text, out List<string> rejected)
+    public static string NormalizeFlagValue(string val) =>
+        bool.TryParse(val, out var b) ? (b ? "True" : "False") : val;
+
+    public static Dictionary<string, string> ParseFlags(string text, out List<string> rejected, bool allowAll = false)
     {
         var ok = new Dictionary<string, string>();
         rejected = new List<string>();
@@ -113,9 +116,9 @@ public class Settings
             if (i <= 0) { rejected.Add(line); continue; }
             var name = line[..i].Trim().Trim('"');
             var val = line[(i + 1)..].Trim().Trim('"');
-            if (!Allowed.Contains(name)) { rejected.Add(name); continue; }
-            if (bool.TryParse(val, out var b)) val = b ? "True" : "False";
-            ok[name] = val;
+            if (name.Length == 0 || name.Any(char.IsWhiteSpace)) { rejected.Add(line); continue; }
+            if (!allowAll && !Allowed.Contains(name)) { rejected.Add(name); continue; }
+            ok[name] = NormalizeFlagValue(val);
         }
         return ok;
     }
@@ -154,7 +157,7 @@ public class Settings
         if (DisableGrassMotion) f["FIntGrassMovementReducedMotionFactor"] = "0";
         if (DisableDpiScaling) f["DFFlagDisableDPIScale"] = "True";
 
-        foreach (var kv in ParseFlags(CustomFlags, out _)) f[kv.Key] = kv.Value;
+        foreach (var kv in ParseFlags(CustomFlags, out _, true)) f[kv.Key] = kv.Value;
         return f;
     }
 
