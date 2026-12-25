@@ -22,7 +22,8 @@ public static class Skies
 
     static string Folder => Path.Combine(Bootstrapper.Root, "Skies");
     static string MineDir => Path.Combine(Folder, "mine");
-    static string BuiltInDir(string id) => Path.Combine(Folder, "faststrap2", id);
+    const string SkyVersion = "3";
+    static string BuiltInDir(string id) => Path.Combine(Folder, "faststrap-v" + SkyVersion, id);
     static string Backups => Path.Combine(Bootstrapper.Root, "SkyOriginal");
 
     public static readonly Sky[] BuiltIn =
@@ -117,7 +118,7 @@ public static class Skies
             Directory.CreateDirectory(dir);
             foreach (var f in Faces)
             {
-                var bytes = await Http.GetByteArrayAsync(Online + id + "/" + f + ".png");
+                var bytes = await Http.GetByteArrayAsync(Online + id + "/" + f + ".png?v=" + SkyVersion);
                 await File.WriteAllBytesAsync(Path.Combine(dir, f + ".png"), bytes);
             }
             return null;
