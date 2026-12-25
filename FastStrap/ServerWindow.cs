@@ -10,11 +10,8 @@ using System.Windows.Media.Imaging;
 
 namespace FastStrap;
 
-/// Server finder: lists a game's public servers (from Roblox's public server list) sorted by
-/// ping or player count, and joins the one you pick with Roblox's official join link.
 public sealed class ServerWindow : Window
 {
-    /// The join link picked by the user, read by the home screen after this window closes.
     public string? ChosenUri { get; private set; }
     long? _placeId;
     List<RobloxGames.Server> _servers = new();
@@ -40,7 +37,6 @@ public sealed class ServerWindow : Window
 
         var root = new DockPanel { Margin = new Thickness(22, 18, 22, 18) };
 
-        // search box: a game link or place ID
         var search = new Grid { Margin = new Thickness(0, 0, 0, 12) };
         search.ColumnDefinitions.Add(new ColumnDefinition());
         search.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
@@ -57,7 +53,6 @@ public sealed class ServerWindow : Window
         DockPanel.SetDock(hint, Dock.Top); root.Children.Add(hint);
         DockPanel.SetDock(search, Dock.Top); root.Children.Add(search);
 
-        // game header
         _icon = new Image { Width = 56, Height = 56, Stretch = Stretch.UniformToFill };
         RenderOptions.SetBitmapScalingMode(_icon, BitmapScalingMode.HighQuality);
         var iconBox = new Border { Width = 56, Height = 56, CornerRadius = new CornerRadius(10), ClipToBounds = true, Child = _icon };
@@ -83,7 +78,6 @@ public sealed class ServerWindow : Window
         _header.SetResourceReference(Border.BackgroundProperty, "Card");
         DockPanel.SetDock(_header, Dock.Top); root.Children.Add(_header);
 
-        // sort + refresh
         var bar = new DockPanel { Margin = new Thickness(0, 0, 0, 10) };
         _refresh = new Button { Content = T("Refresh") };
         _refresh.SetResourceReference(StyleProperty, "Btn");
@@ -100,7 +94,6 @@ public sealed class ServerWindow : Window
         bar.Children.Add(sorts);
         DockPanel.SetDock(bar, Dock.Top); root.Children.Add(bar);
 
-        // footnote
         var note = new TextBlock
         {
             Text = T("Ping is the average of the players already on that server. Low ping usually means a healthy server near you, but your own ping can differ."),
@@ -188,7 +181,6 @@ public sealed class ServerWindow : Window
         foreach (var s in shown) _rows.Children.Add(Row(id, s));
     }
 
-    // servers that report no ping go last
     static int PingKey(RobloxGames.Server s) => s.Ping > 0 ? s.Ping : int.MaxValue;
 
     UIElement Row(long placeId, RobloxGames.Server s)
@@ -199,7 +191,6 @@ public sealed class ServerWindow : Window
         g.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
         g.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
 
-        // players: count + fill bar
         var players = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
         players.Children.Add(new TextBlock { Text = F("{0} / {1} players", s.Playing, s.MaxPlayers), FontSize = 13 });
         var track = new Border { Height = 4, Width = 120, CornerRadius = new CornerRadius(2), HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(0, 5, 0, 0) };
@@ -244,7 +235,6 @@ public sealed class ServerWindow : Window
         Close();
     }
 
-    /// A web picture, downloaded by WPF in the background. Null if the address is missing.
     public static BitmapImage? Thumb(string? url, int px)
     {
         if (string.IsNullOrEmpty(url)) return null;

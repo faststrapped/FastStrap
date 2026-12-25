@@ -1,15 +1,18 @@
 using System;
+using System.Diagnostics;
 using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
+using Microsoft.Win32;
 
 namespace FastStrap;
 
 public partial class HomeWindow : Window
 {
     readonly Settings _s;
+    bool _fillingProfiles;
 
     public HomeWindow(Settings s)
     {
@@ -19,50 +22,76 @@ public partial class HomeWindow : Window
         VersionText.Text = F("Version {0}", Updater.CurrentVersionText);
 
         LaunchBtn.Click += (_, _) => StartLaunch(null);
+        StudioBtn.Click += (_, _) => LaunchStudio();
+        ServersBtn.Click += (_, _) => OpenServers(null);
         SettingsBtn.Click += (_, _) =>
         {
             var w = new SettingsWindow(_s) { Owner = this };
             w.ShowDialog();
-            ShowProfiles(); // profiles may have been added, removed or changed
-            ShowRecent();   // the recent games option may have changed
+            ShowProfiles();
+            ShowRecent();
             if (w.LaunchRequested) StartLaunch(null);
         };
+        FindServersLink.Click += (_, _) => OpenServers(null);
+        AboutLink.Click += (_, _) => new AboutWindow { Owner = this }.Show();
+        DiscordLink.Click += (_, _) => OpenUrl("https://discord.gg/faststrap");
+        ProfileBox.SelectionChanged += (_, _) => ProfileChosen();
         Closed += (_, _) => App.Quit();
+
         ShowProfiles();
         ShowRecent();
-        FindServersLink.MouseLeftButtonUp += (_, _) => OpenServers(null);
-        AboutLink.MouseLeftButtonUp += (_, _) => new AboutWindow { Owner = this }.Show();
     }
 
     void ShowProfiles()
     {
-        ProfileChips.Children.Clear();
+        _fillingProfiles = true;
+        ProfileBox.Items.Clear();
         ProfileStatus.Text = "";
         var names = Profiles.List();
         if (names.Length == 0)
         {
-            ProfileStatus.Text = T("None yet. Make one in Configure settings > Profiles.");
+            ProfileBox.Items.Add(T("None yet"));
+            ProfileBox.SelectedIndex = 0;
+            ProfileBox.IsEnabled = false;
+            ProfileStatus.Text = T("Make one in Settings > Profiles.");
+            _fillingProfiles = false;
             return;
         }
-        // the active profile only counts while the settings still match it
         if (_s.ActiveProfile != "" && !Profiles.Matches(_s.ActiveProfile, _s)) { _s.ActiveProfile = ""; _s.Save(); }
 
-        foreach (var name in names)
+        ProfileBox.IsEnabled = true;
+        ProfileBox.Items.Add(T("No profile"));
+        foreach (var name in names) ProfileBox.Items.Add(name);
+        int idx = Array.IndexOf(names, _s.ActiveProfile);
+        ProfileBox.SelectedIndex = idx >= 0 ? idx + 1 : 0;
+        _fillingProfiles = false;
+    }
+
+    void ProfileChosen()
+    {
+        if (_fillingProfiles || ProfileBox.SelectedIndex <= 0) return;
+        var name = (string)ProfileBox.SelectedItem;
+        bool robloxOpen = Process.GetProcessesByName("RobloxPlayerBeta").Length > 0;
+        ProfileStatus.Text = Profiles.Activate(name, _s)
+            ? F("Switched to {0}.", name) + (robloxOpen ? " " + T("Restart Roblox for graphics changes.") : "")
+            : F("Couldn't load {0}.", name);
+    }
+
+    void LaunchStudio()
+    {
+        using var key = Registry.ClassesRoot.OpenSubKey("roblox-studio");
+        if (key == null)
         {
-            var chip = new System.Windows.Controls.RadioButton
-            {
-                Content = name, GroupName = "homeProfile", Style = (Style)FindResource("Seg"),
-                IsChecked = name == _s.ActiveProfile, Margin = new Thickness(0, 0, 6, 6)
-            };
-            chip.Checked += (_, _) =>
-            {
-                ProfileStatus.Text = Profiles.Activate(name, _s)
-                    ? F("Switched to {0}.", name) + (System.Diagnostics.Process.GetProcessesByName("RobloxPlayerBeta").Length > 0
-                        ? " " + T("Restart Roblox for graphics changes.") : "")
-                    : F("Couldn't load {0}.", name);
-            };
-            ProfileChips.Children.Add(chip);
+            MessageBox.Show(this, T("Roblox Studio isn't installed on this PC. You can get it from create.roblox.com."), "FastStrap");
+            return;
         }
+        try { Process.Start(new ProcessStartInfo("roblox-studio:") { UseShellExecute = true }); }
+        catch { MessageBox.Show(this, T("Couldn't start Roblox Studio."), "FastStrap"); }
+    }
+
+    static void OpenUrl(string url)
+    {
+        try { Process.Start(new ProcessStartInfo(url) { UseShellExecute = true }); } catch { }
     }
 
     void StartLaunch(string? uri)
@@ -86,69 +115,72 @@ public partial class HomeWindow : Window
     {
         RecentPanel.Visibility = _s.ShowRecentGames ? Visibility.Visible : Visibility.Collapsed;
         if (!_s.ShowRecentGames) return;
-        int version = ++_recentVersion;   // a newer refresh wins if two overlap
+        int version = ++_recentVersion;
 
         var recent = await History.RefreshAsync(6);
         if (version != _recentVersion) return;
         RecentGames.Children.Clear();
         if (recent.Count == 0)
         {
+            RecentBox.Visibility = Visibility.Collapsed;
             RecentStatus.Text = T("Games you play show up here, so you can jump back in with one click.");
             return;
         }
+        RecentBox.Visibility = Visibility.Visible;
         RecentStatus.Text = "";
 
-        var tiles = recent.Select(e => (e, tile: Tile(e))).ToList();
-        foreach (var t in tiles) RecentGames.Children.Add(t.tile.root);
+        var rows = recent.Select((e, i) => (e, row: GameRow(e, i == recent.Count - 1))).ToList();
+        foreach (var r in rows) RecentGames.Children.Add(r.row.root);
 
-        // names and pictures load in after the tiles are on screen
-        foreach (var (e, tile) in tiles)
+        foreach (var (e, row) in rows)
         {
             var g = await RobloxGames.GetAsync(e.PlaceId);
             if (version != _recentVersion) return;
             if (g == null) continue;
-            tile.name.Text = g.Name;
-            tile.root.ToolTip = g.Creator != "" ? g.Name + "\n" + F("by {0}", g.Creator) : g.Name;
-            tile.icon.Source = ServerWindow.Thumb(g.IconUrl, 184);
+            row.name.Text = g.Name;
+            row.root.ToolTip = g.Creator != "" ? g.Name + "\n" + F("by {0}", g.Creator) : g.Name;
+            row.icon.Source = ServerWindow.Thumb(g.IconUrl, 96);
         }
     }
 
-    (Border root, TextBlock name, Image icon) Tile(History.Entry e)
+    (Border root, TextBlock name, Image icon) GameRow(History.Entry e, bool last)
     {
-        var icon = new Image { Width = 92, Height = 92, Stretch = Stretch.UniformToFill };
+        var icon = new Image { Width = 44, Height = 44, Stretch = Stretch.UniformToFill };
         RenderOptions.SetBitmapScalingMode(icon, BitmapScalingMode.HighQuality);
-        var iconBox = new Border { Width = 92, Height = 92, Child = icon, Clip = new RectangleGeometry(new Rect(0, 0, 92, 92), 8, 8) };
+        var iconBox = new Border { Width = 44, Height = 44, Child = icon, Clip = new RectangleGeometry(new Rect(0, 0, 44, 44), 4, 4) };
         iconBox.SetResourceReference(Border.BackgroundProperty, "Control");
 
-        var name = new TextBlock
-        {
-            Text = F("Place {0}", e.PlaceId), FontSize = 12, FontWeight = FontWeights.SemiBold, Margin = new Thickness(0, 7, 0, 0),
-            TextTrimming = TextTrimming.CharacterEllipsis, TextWrapping = TextWrapping.NoWrap
-        };
-        var when = new TextBlock { Text = Ago(e.LastPlayedUtc), FontSize = 11 };
+        var name = new TextBlock { Text = F("Place {0}", e.PlaceId), TextTrimming = TextTrimming.CharacterEllipsis };
+        var when = new TextBlock { Text = Ago(e.LastPlayedUtc), FontSize = 12, Margin = new Thickness(0, 2, 0, 0) };
         when.SetResourceReference(TextBlock.ForegroundProperty, "Sub");
+        var text = new StackPanel { VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(14, 0, 12, 0) };
+        text.Children.Add(name); text.Children.Add(when);
 
-        var servers = new TextBlock { Text = T("Servers"), FontSize = 11, Cursor = Cursors.Hand, Margin = new Thickness(0, 4, 0, 0) };
-        servers.SetResourceReference(TextBlock.ForegroundProperty, "Accent");
-        servers.MouseLeftButtonUp += (_, ev) => { ev.Handled = true; OpenServers(e.PlaceId); };
+        var servers = new Button { Content = T("Servers"), Style = (Style)FindResource("Btn"), FontSize = 13 };
+        servers.Click += (_, _) => OpenServers(e.PlaceId);
+        var play = new Button { Content = T("Play"), Style = (Style)FindResource("AccentBtn"), FontSize = 13 };
+        play.Click += (_, _) => StartLaunch(RobloxGames.JoinUri(e.PlaceId));
+        var buttons = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center };
+        buttons.Children.Add(servers); buttons.Children.Add(play);
 
-        var stack = new StackPanel();
-        stack.Children.Add(iconBox); stack.Children.Add(name); stack.Children.Add(when); stack.Children.Add(servers);
+        var g = new Grid();
+        g.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+        g.ColumnDefinitions.Add(new ColumnDefinition());
+        g.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+        g.Children.Add(iconBox);
+        Grid.SetColumn(text, 1); g.Children.Add(text);
+        Grid.SetColumn(buttons, 2); g.Children.Add(buttons);
 
-        var root = new Border
-        {
-            Width = 108, Padding = new Thickness(8), Margin = new Thickness(0, 0, 8, 8), CornerRadius = new CornerRadius(10),
-            Child = stack, Cursor = Cursors.Hand
-        };
+        var root = new Border { Height = 64, Padding = new Thickness(12, 0, 14, 0), Child = g, BorderThickness = new Thickness(0, 0, 0, last ? 0 : 1) };
+        root.SetResourceReference(Border.BorderBrushProperty, "CardLine");
         root.SetResourceReference(Border.BackgroundProperty, "Card");
         root.MouseEnter += (_, _) => root.SetResourceReference(Border.BackgroundProperty, "CardHover");
         root.MouseLeave += (_, _) => root.SetResourceReference(Border.BackgroundProperty, "Card");
-        root.MouseLeftButtonUp += (_, _) => StartLaunch(RobloxGames.JoinUri(e.PlaceId));
 
         var menu = new ContextMenu();
-        void Item(string text, Action act)
+        void Item(string label, Action act)
         {
-            var mi = new MenuItem { Header = T(text) };
+            var mi = new MenuItem { Header = T(label) };
             mi.Click += (_, _) => act();
             menu.Items.Add(mi);
         }

@@ -9,8 +9,6 @@ using System.Threading.Tasks;
 
 namespace FastStrap;
 
-/// Game names, pictures and public server lists from Roblox's public web APIs, plus the
-/// official join link. Read-only: nothing here signs in or changes anything on Roblox.
 public static class RobloxGames
 {
     public record Game(long PlaceId, long UniverseId, string Name, string Creator, string? IconUrl);
@@ -26,11 +24,9 @@ public static class RobloxGames
 
     static readonly ConcurrentDictionary<long, Game> Cache = new();
 
-    /// Roblox's official deep link: starts the game, or a specific server when jobId is given.
     public static string JoinUri(long placeId, string? jobId = null) =>
         $"roblox://experiences/start?placeId={placeId}" + (jobId != null ? $"&gameInstanceId={jobId}" : "");
 
-    /// Accepts a place ID ("920587237") or a game link ("roblox.com/games/920587237/Adopt-Me", "...?placeId=920587237").
     public static long? ParsePlaceId(string? input)
     {
         if (string.IsNullOrWhiteSpace(input)) return null;
@@ -40,7 +36,6 @@ public static class RobloxGames
         return m.Success && long.TryParse(m.Groups[1].Value, out id) ? id : null;
     }
 
-    /// Name, creator and icon for a place. Cached for the session; null if Roblox can't be reached.
     public static async Task<Game?> GetAsync(long placeId)
     {
         if (Cache.TryGetValue(placeId, out var cached)) return cached;
@@ -75,7 +70,6 @@ public static class RobloxGames
 
     public class RateLimitedException : Exception { }
 
-    /// Public servers (not full), up to `pages` x 100, busiest first as Roblox returns them.
     public static async Task<List<Server>> ServersAsync(long placeId, int pages = 3)
     {
         var list = new List<Server>();
@@ -87,7 +81,7 @@ public static class RobloxGames
             using var resp = await Http.GetAsync(url);
             if (resp.StatusCode == (HttpStatusCode)429)
             {
-                if (list.Count > 0) break;          // keep what we already have
+                if (list.Count > 0) break;
                 throw new RateLimitedException();
             }
             resp.EnsureSuccessStatusCode();

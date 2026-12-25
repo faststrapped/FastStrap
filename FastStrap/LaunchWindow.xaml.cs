@@ -13,25 +13,22 @@ public partial class LaunchWindow : Window
 {
     readonly Settings _s;
     readonly string? _uri;
-    readonly bool _standalone;  // no home screen behind this window: exit when done
-    readonly bool _install;   // nothing installed yet (first run) or forced reinstall: show the big download screen
+    readonly bool _standalone;
+    readonly bool _install;
 
-    // for the speed / time-left line
     readonly Stopwatch _clock = Stopwatch.StartNew();
     long _lastBytes;
     double _lastTime, _speed;
 
     public LaunchWindow(Settings s, string? uri, bool standalone = false)
     {
-        _s = s; _uri = uri; _standalone = standalone; // from the home screen a join link still returns to it
+        _s = s; _uri = uri; _standalone = standalone;
         InitializeComponent();
         Theme.DarkTitleBar(this);
 
         _install = Bootstrapper.NewestInstalled() == null;
         if (_install) EnterInstallMode(T("Installing Roblox"));
     }
-
-    // ------------------------------------------------------------ animation
 
     void EnterInstallMode(string title)
     {
@@ -71,7 +68,6 @@ public partial class LaunchWindow : Window
         Ring.BeginAnimation(OpacityProperty, new DoubleAnimation(0, fade));
         DoneRing.BeginAnimation(OpacityProperty, new DoubleAnimation(1, fade));
 
-        // small "pop" of the logo
         var pop = new DoubleAnimation(1, 1.15, TimeSpan.FromMilliseconds(180))
         { AutoReverse = true, EasingFunction = new QuadraticEase() };
         LogoPulse.BeginAnimation(System.Windows.Media.ScaleTransform.ScaleXProperty, pop);
@@ -80,7 +76,6 @@ public partial class LaunchWindow : Window
         await Task.Delay(1000);
     }
 
-    // glides the bar to the new value instead of jumping
     void SetBar(double value)
     {
         value = Math.Clamp(value, 0, 100);
@@ -99,7 +94,6 @@ public partial class LaunchWindow : Window
         SetBar(p.Percent);
         if (!_install || p.BytesTotal <= 0) return;
 
-        // speed, smoothed so the number doesn't jump around
         double now = _clock.Elapsed.TotalSeconds;
         if (now - _lastTime >= 0.5)
         {
@@ -121,7 +115,6 @@ public partial class LaunchWindow : Window
 
     static string Mb(long bytes) => $"{bytes / 1048576.0:0.0} MB";
 
-    /// true = the new version has been started and this one should exit.
     async Task<bool> UpdateSelfAsync()
     {
         var oldStatus = StatusText.Text;
@@ -135,7 +128,6 @@ public partial class LaunchWindow : Window
         var err = await Updater.InstallAsync(rel, progress, args);
         if (err == "") return true;
 
-        // couldn't update: say why, then launch Roblox with this version as normal
         MessageBox.Show(err + "\n\n" + T("Roblox will start with your current FastStrap."), "FastStrap");
         StatusText.Text = oldStatus;
         SetBar(0);
@@ -149,7 +141,6 @@ public partial class LaunchWindow : Window
         base.OnContentRendered(e);
         bool cancelled = false;
 
-        // Update FastStrap itself first. The new version restarts and carries on with this launch.
         if (_s.AutoUpdate && await UpdateSelfAsync()) { Application.Current.Shutdown(); return; }
 
         try
@@ -164,15 +155,13 @@ public partial class LaunchWindow : Window
                 if (_install) await ShowInstalled();
                 Bootstrapper.CleanOldVersions(version);
             }
-            catch (Exception) when (Bootstrapper.NewestInstalled() != null) // offline: use the Roblox already installed
+            catch (Exception) when (Bootstrapper.NewestInstalled() != null)
             {
                 StatusText.Text = T("Offline: using installed version…");
                 dir = Bootstrapper.NewestInstalled();
             }
             if (dir == null) throw new InvalidOperationException(T("Roblox is not installed."));
 
-            // Roblox only reads these settings when it starts, and rewrites its own
-            // settings file when it closes. So if it's already open, it has to be closed first.
             if (_uri == null && RobloxProcesses().Length > 0)
             {
                 var r = MessageBox.Show(
@@ -206,9 +195,10 @@ public partial class LaunchWindow : Window
                 Optimizer.StartSession(_s);
                 Filters.Start(_s);
                 GameWatcher.Start(_s, DateTime.Now);
+                AfkWarning.Start(_s);
                 Tray.Show();
                 await Task.Delay(1500);
-                Optimizer.ApplyToRoblox(_s); // again, once Roblox is fully up
+                Optimizer.ApplyToRoblox(_s);
             }
         }
         catch (Exception ex)

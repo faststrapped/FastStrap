@@ -11,9 +11,6 @@ using System.Windows.Media.Imaging;
 
 namespace FastStrap;
 
-/// The "About FastStrap" pop-up: rounded, themed, with links and an update check.
-/// Closes when you click anywhere outside it, press Esc, or press the X.
-/// Open it with Show(), not ShowDialog(): a dialog would block clicks on the window behind it.
 public sealed class AboutWindow : Window
 {
     const string Discord = "https://discord.gg/faststrap";
@@ -36,7 +33,6 @@ public sealed class AboutWindow : Window
         FontSize = 14;
         SetResourceReference(TextElement.ForegroundProperty, "Fg");
 
-        // ---- header: logo + name + version
         var logo = new Image
         {
             Source = new BitmapImage(new Uri("pack://application:,,,/FastStrap.png")),
@@ -71,12 +67,10 @@ public sealed class AboutWindow : Window
             Margin = new Thickness(0, 12, 0, 0), MaxWidth = 280, FontSize = 13
         };
 
-        // ---- links
         var links = new StackPanel { Margin = new Thickness(0, 16, 0, 0) };
         links.Children.Add(LinkRow("\uE774", T("Website & source code"), "github.com/" + Updater.Repo, GitHub));
         links.Children.Add(LinkRow("\uE8BD", T("Community & support"), "discord.gg/faststrap", Discord));
 
-        // ---- update check
         _updateBtn = new Button { Content = T("Check for updates") };
         _updateBtn.SetResourceReference(StyleProperty, "Btn");
         _updateBtn.Margin = new Thickness(0);
@@ -102,7 +96,6 @@ public sealed class AboutWindow : Window
         update.Children.Add(_updateBtn);
         update.Children.Add(_updateText);
 
-        // ---- footer
         var legal = new TextBlock
         {
             Text = "© 2026 FastStrap. " + T("All rights reserved.") + "\n" + T("Not affiliated with Roblox Corporation."),
@@ -119,7 +112,6 @@ public sealed class AboutWindow : Window
         body.Children.Add(update);
         body.Children.Add(legal);
 
-        // ---- close button (top right)
         var close = new Button
         {
             Content = new TextBlock { Text = "\uE711", FontFamily = new FontFamily("Segoe MDL2 Assets"), FontSize = 11 },
@@ -138,7 +130,7 @@ public sealed class AboutWindow : Window
         var card = new Border
         {
             CornerRadius = new CornerRadius(14), BorderThickness = new Thickness(1), Child = grid,
-            Margin = new Thickness(24), // room for the shadow
+            Margin = new Thickness(24),
             Effect = new DropShadowEffect { BlurRadius = 28, ShadowDepth = 6, Opacity = 0.45, Color = Colors.Black, Direction = 270 }
         };
         card.SetResourceReference(Border.BackgroundProperty, "Bg");
@@ -146,7 +138,6 @@ public sealed class AboutWindow : Window
         card.MouseLeftButtonDown += (_, e) => { if (e.ButtonState == MouseButtonState.Pressed) DragMove(); };
         Content = card;
 
-        // open with a quick fade + lift; Esc closes
         Opacity = 0;
         card.RenderTransformOrigin = new Point(0.5, 0.5);
         var scale = new ScaleTransform(0.96, 0.96);
@@ -160,7 +151,7 @@ public sealed class AboutWindow : Window
             scale.BeginAnimation(ScaleTransform.ScaleYProperty, new DoubleAnimation(1, d) { EasingFunction = ease });
         };
         KeyDown += (_, e) => { if (e.Key == Key.Escape) FadeClose(); };
-        Deactivated += (_, _) => FadeClose();   // clicked anywhere outside the pop-up
+        Deactivated += (_, _) => FadeClose();
     }
 
     bool _closing;
@@ -173,7 +164,6 @@ public sealed class AboutWindow : Window
         BeginAnimation(OpacityProperty, a);
     }
 
-    /// One clickable row: icon, title, address, arrow. Lights up on hover.
     static Border LinkRow(string glyph, string title, string shown, string url)
     {
         var icon = new TextBlock
@@ -216,7 +206,7 @@ public sealed class AboutWindow : Window
         {
             try { Process.Start(new ProcessStartInfo(url) { UseShellExecute = true }); } catch { }
         };
-        b.MouseLeftButtonDown += (_, e) => e.Handled = true; // don't start dragging the window
+        b.MouseLeftButtonDown += (_, e) => e.Handled = true;
         return b;
     }
 

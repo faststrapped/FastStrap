@@ -13,11 +13,6 @@ using System.Windows.Threading;
 
 namespace FastStrap;
 
-/// Filters (beta): a colour filter for Roblox that works from OUTSIDE the game.
-///  - Colour: adjusts the colour curve (gamma ramp) of the monitor Roblox is on, only
-///    while Roblox is the window in front. Put back as soon as you switch away.
-///  - Vignette: a click-through, see-through window laid over the Roblox window.
-/// Nothing is injected into Roblox and none of its files or memory are touched.
 public static class Filters
 {
     public static readonly string[] Presets = { "Off", "Realistic", "Cinematic", "Vivid", "Warm", "Cold", "Custom" };
@@ -40,16 +35,13 @@ public static class Filters
     public static Look CurrentLook(Settings s) =>
         PresetLook(s.FilterPreset) ?? new(s.FilterContrast, s.FilterWarmth, s.FilterBrightness, s.FilterVignette);
 
-    // ================================================================ colour maths
-
-    /// 0..1 in, 0..1 out, per channel (0 = red, 1 = green, 2 = blue).
     public static double Curve(double x, int channel, Look l)
     {
-        x += l.Brightness / 100.0 * 0.4;                         // brightness: -20..20 -> about -8%..+8%
+        x += l.Brightness / 100.0 * 0.4;
         x = Math.Clamp(x, 0, 1);
-        double s = x * x * (3 - 2 * x);                          // smooth S-curve
-        x += (s - x) * (l.Contrast / 100.0 * 2.0);               // contrast: blend toward (or away from) the S-curve
-        double gain = channel switch                             // warmth: more red, less blue (or the reverse)
+        double s = x * x * (3 - 2 * x);
+        x += (s - x) * (l.Contrast / 100.0 * 2.0);
+        double gain = channel switch
         {
             0 => 1 + l.Warmth * 0.004,
             1 => 1 + l.Warmth * 0.001,
@@ -67,11 +59,8 @@ public static class Filters
         return ramp;
     }
 
-    // ================================================================ preview for the settings page
-
     const int PW = 240, PH = 135;
 
-    /// A small made-up scene (sky, sun, building, grass) for before/after previews.
     public static BitmapSource Sample(Look? look)
     {
         var px = new byte[PW * PH * 4];
@@ -80,7 +69,7 @@ public static class Filters
             {
                 double fy = y / (double)PH, fx = x / (double)PW, r, g, b;
                 if (fy < 0.62)
-                {   // sky
+                {
                     double t = fy / 0.62;
                     r = Lerp(0.36, 0.86, t); g = Lerp(0.6, 0.92, t); b = Lerp(0.9, 0.98, t);
                     double sun = Math.Sqrt(Math.Pow(fx - 0.78, 2) + Math.Pow((fy - 0.22) * PH / PW, 2));
@@ -88,12 +77,12 @@ public static class Filters
                     else if (sun < 0.12) { double k = (0.12 - sun) / 0.06 * 0.5; r = Lerp(r, 1, k); g = Lerp(g, 0.85, k); b = Lerp(b, 0.5, k); }
                 }
                 else
-                {   // grass
+                {
                     double t = (fy - 0.62) / 0.38;
                     r = Lerp(0.38, 0.17, t); g = Lerp(0.62, 0.32, t); b = Lerp(0.25, 0.12, t);
                 }
                 if (fx > 0.14 && fx < 0.36 && fy > 0.28 && fy < 0.7)
-                {   // building, with windows
+                {
                     r = 0.62; g = 0.6; b = 0.58;
                     if (((int)(fx * 60) % 3 == 1) && ((int)(fy * 40) % 3 == 1)) { r = 0.2; g = 0.24; b = 0.3; }
                 }
@@ -118,8 +107,6 @@ public static class Filters
 
     static double Lerp(double a, double b, double t) => a + (b - a) * t;
 
-    // ================================================================ running
-
     static Settings? _s;
     static DispatcherTimer? _timer;
     static TaskCompletionSource? _done;
@@ -128,10 +115,8 @@ public static class Filters
     static int _ticks, _gone;
     static bool _seen;
 
-    /// Completes once Roblox has closed and the screen is back to normal.
     public static Task Session => _done?.Task ?? Task.CompletedTask;
 
-    /// Call on the UI thread after Roblox starts (or on Save while Roblox is open).
     public static void Start(Settings s)
     {
         _s = s;
@@ -147,11 +132,11 @@ public static class Filters
     {
         try
         {
-            if (_ticks++ % 4 == 0) RefreshPids(); // look for Roblox once a second
+            if (_ticks++ % 4 == 0) RefreshPids();
             if (_robloxPids.Count == 0)
             {
                 Off();
-                if (_seen ? ++_gone >= 2 : _ticks > 120) Stop(); // closed, or never showed up within 30 s
+                if (_seen ? ++_gone >= 2 : _ticks > 120) Stop();
                 return;
             }
             _seen = true; _gone = 0;
@@ -181,7 +166,6 @@ public static class Filters
 
     public static bool Running => _timer != null;
 
-    /// Tray "Stop filters": screen back to normal now, for the rest of this game session.
     public static void StopNow() => Stop();
 
     static void Stop()
@@ -194,14 +178,11 @@ public static class Filters
         _done?.TrySetResult();
     }
 
-    // ---- colour (gamma ramp)
-
-    static string? _dev;           // monitor the ramp is on
+    static string? _dev;
     static Look? _rampLook;
     static ushort[]? _original;
     static string RestoreFile => Path.Combine(Bootstrapper.Root, "gamma-restore.txt");
 
-    /// true if Windows refused the last colour change (HDR on, or a curve beyond Windows' limits).
     public static bool LastRampFailed { get; private set; }
 
     static void ApplyRamp(IntPtr hwnd, Look look)
@@ -244,7 +225,6 @@ public static class Filters
         try { SetDeviceGammaRamp(hdc, ramp); } finally { DeleteDC(hdc); }
     }
 
-    /// At startup: if FastStrap was closed while a filter was on, put the screen colours back.
     public static void RecoverAfterCrash()
     {
         try
@@ -264,12 +244,10 @@ public static class Filters
 
     static string? DeviceOf(IntPtr hwnd)
     {
-        var mon = MonitorFromWindow(hwnd, 2 /* nearest */);
+        var mon = MonitorFromWindow(hwnd, 2);
         var mi = new MONITORINFOEX { cbSize = Marshal.SizeOf<MONITORINFOEX>() };
         return GetMonitorInfo(mon, ref mi) ? mi.szDevice : null;
     }
-
-    // ---- vignette overlay
 
     static void ShowVignette(IntPtr hwnd, int strength)
     {
@@ -309,7 +287,6 @@ public static class Filters
             SourceInitialized += (_, _) =>
             {
                 _hwnd = new WindowInteropHelper(this).Handle;
-                // click-through, never takes focus, not in Alt+Tab
                 const int exStyle = -20;
                 SetWindowLong(_hwnd, exStyle, GetWindowLong(_hwnd, exStyle) | 0x20 | 0x80000 | 0x80 | 0x08000000);
             };
@@ -323,11 +300,9 @@ public static class Filters
         public void Cover(int x, int y, int w, int h)
         {
             if (_hwnd == IntPtr.Zero || w <= 0 || h <= 0) return;
-            SetWindowPos(_hwnd, new IntPtr(-1) /* topmost */, x, y, w, h, 0x10 /* no activate */ | 0x40 /* show */);
+            SetWindowPos(_hwnd, new IntPtr(-1), x, y, w, h, 0x10 | 0x40);
         }
     }
-
-    // ================================================================ Win32
 
     [StructLayout(LayoutKind.Sequential)] struct RECT { public int Left, Top, Right, Bottom; }
     [StructLayout(LayoutKind.Sequential)] struct POINT { public int X, Y; }

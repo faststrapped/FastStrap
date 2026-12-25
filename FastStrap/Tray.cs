@@ -5,8 +5,6 @@ using Forms = System.Windows.Forms;
 
 namespace FastStrap;
 
-/// Tray icon shown while FastStrap waits in the background for Roblox to close
-/// (Optimization, Filters, Discord status or server location are on).
 public static class Tray
 {
     static Forms.NotifyIcon? _icon;
@@ -14,9 +12,9 @@ public static class Tray
     static DispatcherTimer? _timer;
 
     static bool AnythingRunning =>
-        !Optimizer.Session.IsCompleted || !Filters.Session.IsCompleted || !GameWatcher.Session.IsCompleted;
+        !Optimizer.Session.IsCompleted || !Filters.Session.IsCompleted || !GameWatcher.Session.IsCompleted
+        || !AfkWarning.Session.IsCompleted;
 
-    /// Call after starting Roblox. Shows the icon while something is running, then removes it.
     public static void Show()
     {
         if (!AnythingRunning) return;
@@ -64,8 +62,9 @@ public static class Tray
             if (!Optimizer.Session.IsCompleted) what.Add(T("optimizations"));
             if (Filters.Running) what.Add(T("filter"));
             if (!GameWatcher.Session.IsCompleted) what.Add(T("game status"));
+            if (!AfkWarning.Session.IsCompleted) what.Add(T("AFK warning"));
             var text = what.Count > 0 ? F("FastStrap: {0} on", string.Join(", ", what)) : T("FastStrap: running");
-            _icon.Text = text.Length > 63 ? text[..63] : text; // Windows limit
+            _icon.Text = text.Length > 63 ? text[..63] : text;
         }
     }
 

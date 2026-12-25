@@ -9,8 +9,6 @@ using System.Threading.Tasks;
 
 namespace FastStrap;
 
-/// Recently played games, read from Roblox's own log files on this PC (the "! Joining game"
-/// line) and kept in a small file in FastStrap's folder. Nothing is sent anywhere.
 public static class History
 {
     public record Entry(long PlaceId, DateTime LastPlayedUtc);
@@ -44,7 +42,6 @@ public static class History
         catch { }
     }
 
-    /// Reads any new Roblox logs (in the background), then returns the most recent games.
     public static Task<List<Entry>> RefreshAsync(int count) => Task.Run(() =>
     {
         lock (Gate)
@@ -71,7 +68,6 @@ public static class History
             }
             catch { }
 
-            // a log Roblox is still writing gets read again next time; duplicates just merge
             if (newest > store.ScannedUntilUtc) store.ScannedUntilUtc = newest.AddSeconds(-5);
             store.Games = seen.Select(kv => new Entry(kv.Key, kv.Value))
                               .OrderByDescending(e => e.LastPlayedUtc).Take(200).ToList();
@@ -100,10 +96,9 @@ public static class History
                 if (!seen.TryGetValue(place, out var old) || when > old) seen[place] = when;
             }
         }
-        catch { /* locked or unreadable: try again next time */ }
+        catch { }
     }
 
-    /// Forgets the list. Logs already read are not read again, so old games don't come back.
     public static void Clear()
     {
         lock (Gate) Save(new Store { ScannedUntilUtc = DateTime.UtcNow });

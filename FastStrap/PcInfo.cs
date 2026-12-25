@@ -4,7 +4,6 @@ using Microsoft.Win32;
 
 namespace FastStrap;
 
-/// What this PC has, read from Windows (no extra packages, nothing sent anywhere).
 public static class PcInfo
 {
     public record Info(string Gpu, long VramMb, long RamGb, bool Integrated);
@@ -14,7 +13,6 @@ public static class PcInfo
         string gpu = ""; long vram = 0;
         try
         {
-            // display adapters: HKLM\SYSTEM\CurrentControlSet\Control\Class\{4d36e968-...}\0000, 0001, ...
             using var cls = Registry.LocalMachine.OpenSubKey(@"SYSTEM\CurrentControlSet\Control\Class\{4d36e968-e325-11ce-bfc1-08002be10318}");
             if (cls != null)
                 foreach (var sub in cls.GetSubKeyNames())
@@ -55,7 +53,6 @@ public static class PcInfo
         _ => null
     };
 
-    /// "Performance", "Balanced" or "Best".
     public static string Suggest(Info i)
     {
         if (i.Integrated || (i.RamGb > 0 && i.RamGb < 8)) return "Performance";
@@ -71,7 +68,6 @@ public static class PcInfo
     }
     [DllImport("kernel32.dll", SetLastError = true)]
     static extern bool GlobalMemoryStatusEx(ref MEMORYSTATUSEX m);
-    /// Applies one of the presets to the settings (graphics only; nothing else changes).
     public static void ApplyPreset(Settings s, string preset)
     {
         s.Renderer = "Default";

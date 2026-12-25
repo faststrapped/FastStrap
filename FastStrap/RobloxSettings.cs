@@ -6,8 +6,6 @@ using System.Xml.XPath;
 
 namespace FastStrap;
 
-/// Edits Roblox's own user settings file. This is how FPS cap and the graphics
-/// quality slider are set now that Roblox no longer accepts those as flags.
 public static class RobloxSettingsFile
 {
     public static string FilePath => Path.Combine(
@@ -32,7 +30,6 @@ public static class RobloxSettingsFile
 </roblox>
 """;
 
-    /// Returns "" on success (or nothing to do), otherwise a short error message.
     public static string Apply(Settings s)
     {
         if (s.FpsCap <= 0 && s.QualityLevel <= 0) return "";

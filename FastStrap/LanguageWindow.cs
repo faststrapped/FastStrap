@@ -10,8 +10,6 @@ using System.Windows.Media.Imaging;
 
 namespace FastStrap;
 
-/// Shown once, the first time FastStrap starts: pick a language (English is pre-selected).
-/// It can be changed any time later under Settings > Appearance.
 public sealed class LanguageWindow : Window
 {
     readonly Settings _s;
@@ -51,7 +49,6 @@ public sealed class LanguageWindow : Window
         };
         _sub.SetResourceReference(TextBlock.ForegroundProperty, "Sub");
 
-        // one big button per language, in its own name
         var list = new StackPanel();
         foreach (var lang in Loc.Languages)
         {
@@ -96,7 +93,6 @@ public sealed class LanguageWindow : Window
 
         Opacity = 0;
         Loaded += (_, _) => BeginAnimation(OpacityProperty, new DoubleAnimation(1, TimeSpan.FromMilliseconds(200)));
-        // closed another way (Alt+F4): keep the current choice so it isn't asked again
         Closing += (_, _) => Save();
     }
 

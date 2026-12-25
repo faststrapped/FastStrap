@@ -8,61 +8,51 @@ namespace FastStrap;
 
 public class Settings
 {
-    // ---- Graphics (Roblox allowlisted flags) ----
-    public string Renderer { get; set; } = "Default";       // Default | D3D11 | Vulkan | OpenGL
-    public int Msaa { get; set; } = 0;                      // 0 = default, else 1/2/4/8
-    public int TextureQuality { get; set; } = -1;           // -1 = default, 0..3
-    public string ModelDetail { get; set; } = "Default";    // Default | Low | Balanced | High
+    public string Renderer { get; set; } = "Default";
+    public int Msaa { get; set; } = 0;
+    public int TextureQuality { get; set; } = -1;
+    public string ModelDetail { get; set; } = "Default";
     public bool RemoveGrass { get; set; } = false;
     public bool DisableGrassMotion { get; set; } = false;
 
-    // ---- Roblox's own settings file (GlobalBasicSettings_13.xml) ----
-    public int FpsCap { get; set; } = 0;                    // 0 = leave Roblox's value alone
-    public int QualityLevel { get; set; } = 0;              // 0 = leave alone, else 1..10
+    public int FpsCap { get; set; } = 0;
+    public int QualityLevel { get; set; } = 0;
 
-    // ---- Window / display (allowlisted flags) ----
     public bool DisableDpiScaling { get; set; } = false;
 
-    // ---- Behaviour / deployment ----
     public bool CloseAfterLaunch { get; set; } = true;
-    public bool AutoUpdate { get; set; } = true;            // update FastStrap itself from GitHub on launch
+    public bool AutoUpdate { get; set; } = true;
 
-    // ---- Appearance ----
     public string Accent { get; set; } = "Blue";
-    public string Language { get; set; } = "en";            // see Loc.Languages; English is the default
-    public bool LanguageChosen { get; set; } = false;       // false until the first-start language picker was shown
-    public bool ShowRecentGames { get; set; } = true;       // recent games row on the home screen
-    public bool Amoled { get; set; } = false;                // kept for older settings files; ThemeMode wins
-    public string ThemeMode { get; set; } = "";              // Dark | Light | AMOLED ("" = from Amoled)
-    public string BackgroundImage { get; set; } = "";       // "" = plain colour; saved copy lives in the FastStrap folder
-    public int BackgroundDim { get; set; } = 45;            // 0..85 %, darkens the image so text stays readable
+    public string Language { get; set; } = "en";
+    public bool LanguageChosen { get; set; } = false;
+    public bool ShowRecentGames { get; set; } = true;
+    public bool AfkWarning { get; set; } = false;
+    public bool ShortcutsCreated { get; set; } = false;
+    public bool Amoled { get; set; } = false;
+    public string ThemeMode { get; set; } = "";
+    public string BackgroundImage { get; set; } = "";
+    public int BackgroundDim { get; set; } = 45;
 
-    // ---- Optimization (beta): Windows-side only, never touches Roblox itself ----
-    public string RobloxPriority { get; set; } = "Normal";  // Normal | AboveNormal | High
+    public string RobloxPriority { get; set; } = "Normal";
     public bool NoPowerThrottling { get; set; } = false;
     public bool HighPerfGpu { get; set; } = false;
     public bool PowerPlanWhilePlaying { get; set; } = false;
     public bool LowerBackgroundApps { get; set; } = false;
 
-    // ---- Filters (beta): colour filter applied from outside Roblox ----
-    public string FilterPreset { get; set; } = "Off";       // see Filters.Presets
-    public int FilterContrast { get; set; } = 0;            // -20..20 (Custom only)
-    public int FilterWarmth { get; set; } = 0;              // -20..20
-    public int FilterBrightness { get; set; } = 0;          // -20..20
-    public int FilterVignette { get; set; } = 0;            // 0..60
+    public string FilterPreset { get; set; } = "Off";
+    public int FilterContrast { get; set; } = 0;
+    public int FilterWarmth { get; set; } = 0;
+    public int FilterBrightness { get; set; } = 0;
+    public int FilterVignette { get; set; } = 0;
 
-    // ---- Profiles / integrations ----
     public string ActiveProfile { get; set; } = "";
     public bool DiscordPresence { get; set; } = false;
     public bool DiscordShowGame { get; set; } = true;
     public bool ShowServerLocation { get; set; } = false;
 
-    // ---- Custom flags ("Name=Value" per line, allowlist only) ----
     public string CustomFlags { get; set; } = "";
 
-    /// Roblox's official client allowlist (DevForum, Sept 29 2025; checked against
-    /// community mirrors updated Oct 2026). Roblox silently IGNORES every other flag
-    /// in ClientAppSettings.json, and may change this list at any time.
     public static readonly HashSet<string> Allowed = new()
     {
         "DFIntCSGLevelOfDetailSwitchingDistance",
@@ -107,7 +97,6 @@ public class Settings
 
     public Settings Clone() { var c = new Settings(); c.CopyFrom(this); return c; }
 
-    /// Parses lines like  FIntDebugForceMSAASamples=4  (also accepts "name: value").
     public static Dictionary<string, string> ParseFlags(string text, out List<string> rejected)
     {
         var ok = new Dictionary<string, string>();
@@ -127,7 +116,6 @@ public class Settings
         return ok;
     }
 
-    /// Roblox expects every value as text ("True", "144"), exactly like Bloxstrap writes them.
     public Dictionary<string, string> BuildFlags()
     {
         var f = new Dictionary<string, string>();
@@ -182,12 +170,10 @@ public class Settings
         var path = FlagsPath(versionDir);
         Directory.CreateDirectory(Path.GetDirectoryName(path)!);
         var flags = BuildFlags();
-        // no flags selected -> remove the file so Roblox runs completely stock
         if (flags.Count == 0) { try { File.Delete(path); } catch { } return; }
         File.WriteAllText(path, JsonSerializer.Serialize(flags, new JsonSerializerOptions { WriteIndented = true }));
     }
 
-    /// Writes the flags file and Roblox's own settings file. Returns "" or an error message.
     public string ApplyAll(string versionDir)
     {
         WriteClientSettings(versionDir);

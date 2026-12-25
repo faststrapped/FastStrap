@@ -11,8 +11,8 @@ namespace FastStrap;
 
 public partial class SettingsWindow : Window
 {
-    readonly Settings _orig;   // the real settings
-    readonly Settings _w;      // working copy, only saved when you press Save
+    readonly Settings _orig;
+    readonly Settings _w;
     readonly Dictionary<string, UIElement> _pages = new();
     public bool LaunchRequested { get; private set; }
 
@@ -31,21 +31,26 @@ public partial class SettingsWindow : Window
         SaveLaunchBtn.Click += (_, _) => { if (Save()) { LaunchRequested = true; Close(); } };
         CloseBtn.Click += (_, _) => Close();
 
-        // Close button or the window's X: ask before throwing away changes
         Closing += (_, e) =>
         {
             if (_skipPrompt || !HasUnsavedChanges()) return;
-            var r = MessageBox.Show(this, T("You have unsaved changes. Save them before closing?"), "FastStrap",
-                MessageBoxButton.YesNoCancel, MessageBoxImage.Question);
-            if (r == MessageBoxResult.Cancel) e.Cancel = true;
-            else if (r == MessageBoxResult.Yes) Save();
+            DimLayer.Visibility = Visibility.Visible;
+            var answer = SaveDialog.Ask(this);
+            DimLayer.Visibility = Visibility.Collapsed;
+            if (answer == SaveDialog.Result.Cancel) e.Cancel = true;
+            else if (answer == SaveDialog.Result.Save) Save();
         };
 
-        // Appearance changes preview live; if the window closes without saving, undo the preview.
+        var watch = new System.Windows.Threading.DispatcherTimer { Interval = TimeSpan.FromMilliseconds(400) };
+        watch.Tick += (_, _) => UnsavedText.Visibility = HasUnsavedChanges() ? Visibility.Visible : Visibility.Collapsed;
+        watch.Start();
+        Closed += (_, _) => watch.Stop();
+
+        SearchBox.TextChanged += (_, _) => Search(SearchBox.Text);
+
         Closed += (_, _) => Theme.Apply(_orig);
     }
 
-    // Windows settings shown on the Optimization page (live Windows values, written on Save)
     bool _gameMode, _noRecording;
     bool _skipPrompt;
 
@@ -53,7 +58,6 @@ public partial class SettingsWindow : Window
         System.Text.Json.JsonSerializer.Serialize(_w) != System.Text.Json.JsonSerializer.Serialize(_orig) ||
         _gameMode != Optimizer.GameMode || _noRecording != Optimizer.GameRecordingOff;
 
-    // Builds (or rebuilds, after a preset changes values) every page and selects one.
     void BuildPages(string select)
     {
         PageHost.Children.Clear();
@@ -61,65 +65,61 @@ public partial class SettingsWindow : Window
         _pages.Clear();
         _nav.Clear();
 
-        // 7 tabs. Some builders add a section to the tab before them instead of making their own.
         BuildGraphics();
-        BuildPerformance();     // -> Graphics
+        BuildAppearance();
+        BuildBehavior();
+        BuildDeployment();
+        BuildIntegrations();
+        NavSeparator();
         BuildOptimization();
         BuildFilters();
+        NavSeparator();
         BuildProfiles();
-        BuildAppearance();
-        BuildBehavior();        // General
-        BuildDeployment();      // -> General
-        BuildIntegrations();    // -> General
-        BuildFlags();           // Advanced
-        BuildTools();           // -> Advanced
+        BuildExtras();
+        BuildFlags();
+        BuildTools();
 
         if (_nav.TryGetValue(select, out var rb)) rb.IsChecked = true;
     }
 
     readonly Dictionary<string, RadioButton> _nav = new();
 
-    // ---------------------------------------------------------------- pages
-
     void BuildGraphics()
     {
-        var note = new Border
+        var pc = PcInfo.Read();
+        var suggested = PcInfo.Suggest(pc);
+        var styles = new StackPanel();
+        styles.Children.Add(new TextBlock { Text = T("Graphics style"), FontSize = 15, FontWeight = FontWeights.SemiBold });
+        styles.Children.Add(new TextBlock { Text = T("Most players only need to pick one of these."), Style = (Style)FindResource("SubText"), Margin = new Thickness(0, 2, 0, 8) });
+        foreach (var (preset, label, desc) in new[]
         {
-            Style = (Style)FindResource("CardBox"),
-            Child = new TextBlock
+            ("Performance", "Fast", "More FPS, simpler graphics. Good for laptops and older PCs."),
+            ("Balanced", "Balanced", "Smooth and still looks good."),
+            ("Best", "High", "Highest quality Roblox allows. Needs a strong graphics card."),
+        })
+        {
+            var title = new TextBlock { Text = T(label) };
+            if (preset == suggested) title.Inlines.Add(new System.Windows.Documents.Run(" · " + T("recommended for your PC")) { Foreground = (Brush)FindResource("Accent"), FontSize = 12 });
+            var text = new StackPanel();
+            text.Children.Add(title);
+            text.Children.Add(new TextBlock { Text = T(desc), Style = (Style)FindResource("SubText"), TextWrapping = TextWrapping.Wrap });
+            var rb = new RadioButton
             {
-                Text = T("Since September 2025 Roblox only accepts a short list of settings and silently ignores the rest. Everything on this page is on that list. Changes apply the next time Roblox starts."),
-                Style = (Style)FindResource("SubText")
-            }
-        };
-        var best = new Button { Content = T("Apply"), Style = (Style)FindResource("AccentBtn") };
-        best.Click += (_, _) =>
-        {
-            _w.Renderer = "Default";
-            _w.Msaa = 8;
-            _w.TextureQuality = 3;
-            _w.ModelDetail = "High";
-            _w.QualityLevel = 10;
-            _w.RemoveGrass = false;
-            _w.DisableGrassMotion = false;
-            BuildPages("Graphics");
-            StatusText.Text = T("Best visuals set. Press Save to keep it.");
-        };
+                Style = (Style)FindResource("Radio"), GroupName = "gfxstyle", Content = text,
+                Padding = new Thickness(0), Margin = new Thickness(0, 6, 0, 6), IsChecked = PresetMatches(preset)
+            };
+            string pick = preset;
+            rb.Checked += (_, _) =>
+            {
+                if (PresetMatches(pick)) return;
+                PcInfo.ApplyPreset(_w, pick);
+                BuildPages("Graphics");
+            };
+            styles.Children.Add(rb);
+        }
+        var styleCard = new Border { Style = (Style)FindResource("CardBox"), Child = styles, Tag = "row|" + T("Graphics style").ToLowerInvariant() };
 
-        var recommend = new Button { Content = T("Check my PC"), Style = (Style)FindResource("Btn") };
-        recommend.Click += (_, _) =>
-        {
-            var pc = PcInfo.Read();
-            var pick = PcInfo.Suggest(pc);
-            PcInfo.ApplyPreset(_w, pick);
-            BuildPages("Graphics");
-            var name = pick switch { "Performance" => T("Performance"), "Best" => T("Best visuals"), _ => T("Balanced") };
-            StatusText.Text = F("{0} set for {1}. Press Save to keep it.", name, pc.Gpu);
-        };
-
-        AddPage("Graphics", "\uE7F4", "Graphics", "Change how Roblox renders.", note,
-            Row("Recommended for this PC", "Checks your graphics card and memory, then picks settings that fit.", recommend),
-            Row("Best visuals preset", "Highest quality Roblox allows: graphics level 10, 8x anti-aliasing, high textures, full model detail. Needs a strong PC. How realistic a game looks still depends on how its creator built it.", best),
+        var more = Fold("More options", "Renderer, anti-aliasing, textures, grass, display scaling",
             Row("Renderer", "If the game crashes or looks wrong, set this back to Default.",
                 StrChoice(new[] { "Default", "D3D11", "Vulkan", "OpenGL" }, () => _w.Renderer, v => _w.Renderer = v)),
             Row("Anti-aliasing (MSAA)", "Smoother edges at the cost of performance.",
@@ -135,38 +135,96 @@ public partial class SettingsWindow : Window
             Row("Remove grass", "Hides terrain grass.",
                 Toggle(() => _w.RemoveGrass, v => _w.RemoveGrass = v)),
             Row("Disable grass animation", "Stops grass swaying.",
-                Toggle(() => _w.DisableGrassMotion, v => _w.DisableGrassMotion = v)));
+                Toggle(() => _w.DisableGrassMotion, v => _w.DisableGrassMotion = v)),
+            Row("Disable DPI scaling", "Fixes blurry or oversized Roblox on high-DPI screens.",
+                Toggle(() => _w.DisableDpiScaling, v => _w.DisableDpiScaling = v)),
+            new TextBlock
+            {
+                Text = T("Roblox only accepts a short list of settings and ignores the rest. Everything here is on that list. Changes apply the next time Roblox starts."),
+                Style = (Style)FindResource("SubText"), TextWrapping = TextWrapping.Wrap, Margin = new Thickness(4, 6, 0, 0)
+            });
+
+        AddPage("Graphics", "\uE7F4", "Graphics", "Change how Roblox looks and runs.",
+            styleCard,
+            Row("Max FPS", "Match it to your monitor if you're not sure.", FpsPicker()),
+            more);
     }
 
-    void BuildPerformance()
+    bool PresetMatches(string preset)
+    {
+        var c = _w.Clone();
+        PcInfo.ApplyPreset(c, preset);
+        return c.Renderer == _w.Renderer && c.Msaa == _w.Msaa && c.TextureQuality == _w.TextureQuality &&
+               c.ModelDetail == _w.ModelDetail && c.QualityLevel == _w.QualityLevel &&
+               c.RemoveGrass == _w.RemoveGrass && c.DisableGrassMotion == _w.DisableGrassMotion;
+    }
+
+    FrameworkElement FpsPicker()
     {
         var box = new TextBox
         {
-            Style = (Style)FindResource("Input"), Width = 90, Text = _w.FpsCap > 0 ? _w.FpsCap.ToString() : "",
-            VerticalAlignment = VerticalAlignment.Center, HorizontalContentAlignment = HorizontalAlignment.Center
+            Style = (Style)FindResource("Input"), Width = 80, Height = 34, Text = _w.FpsCap > 0 ? _w.FpsCap.ToString() : "",
+            VerticalContentAlignment = VerticalAlignment.Center, HorizontalContentAlignment = HorizontalAlignment.Center,
+            ToolTip = T("Custom")
         };
+        var presets = new ComboBox { Style = (Style)FindResource("Combo"), Width = 130, Margin = new Thickness(8, 0, 0, 0) };
+        var values = new[] { 0, 30, 60, 144, 240 };
+        foreach (var v in values) presets.Items.Add(v == 0 ? T("Unchanged") : v.ToString());
+        void Sync()
+        {
+            int idx = Array.IndexOf(values, _w.FpsCap);
+            presets.SelectedIndex = idx;
+        }
+        bool busy = false;
         box.PreviewTextInput += (_, e) => e.Handled = !e.Text.All(char.IsDigit);
         box.TextChanged += (_, _) =>
         {
+            if (busy) return;
             if (box.Text.Length == 0) _w.FpsCap = 0;
             else if (int.TryParse(box.Text, out var v)) _w.FpsCap = Math.Clamp(v, 0, 9999);
+            busy = true; Sync(); busy = false;
         };
         box.LostFocus += (_, _) => box.Text = _w.FpsCap > 0 ? _w.FpsCap.ToString() : "";
-
-        var fps = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center };
-        fps.Children.Add(box);
-        foreach (var (label, value) in new[] { ("Unchanged", 0), ("60", 60), ("144", 144), ("240", 240), ("360", 360) })
+        presets.SelectionChanged += (_, _) =>
         {
-            var b = new Button { Content = T(label), Style = (Style)FindResource("Btn") };
-            int v = value;
-            b.Click += (_, _) => box.Text = v > 0 ? v.ToString() : "";
-            fps.Children.Add(b);
-        }
+            if (busy || presets.SelectedIndex < 0) return;
+            _w.FpsCap = values[presets.SelectedIndex];
+            busy = true; box.Text = _w.FpsCap > 0 ? _w.FpsCap.ToString() : ""; busy = false;
+        };
+        Sync();
+        var sp = new StackPanel { Orientation = Orientation.Horizontal };
+        sp.Children.Add(box);
+        sp.Children.Add(presets);
+        return sp;
+    }
 
-        AddToPage("Graphics", Section("Frame rate and window"),
-            Row("FPS cap", "Set through Roblox's own settings file. Leave empty to keep your current Roblox setting.", fps),
-            Row("Disable DPI scaling", "Fixes blurry or oversized Roblox on high-DPI screens.",
-                Toggle(() => _w.DisableDpiScaling, v => _w.DisableDpiScaling = v)));
+    FrameworkElement Fold(string title, string desc, params UIElement[] content)
+    {
+        var body = new StackPanel { Visibility = Visibility.Collapsed, Margin = new Thickness(0, 4, 0, 0) };
+        foreach (var c in content) body.Children.Add(c);
+
+        var chevron = new TextBlock { Text = "\uE70D", FontFamily = new FontFamily("Segoe MDL2 Assets"), FontSize = 11, VerticalAlignment = VerticalAlignment.Center };
+        chevron.SetResourceReference(TextBlock.ForegroundProperty, "Sub");
+        var text = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
+        text.Children.Add(new TextBlock { Text = T(title) });
+        text.Children.Add(new TextBlock { Text = T(desc), Style = (Style)FindResource("SubText") });
+        var g = new Grid();
+        g.ColumnDefinitions.Add(new ColumnDefinition());
+        g.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+        g.Children.Add(text);
+        Grid.SetColumn(chevron, 1); g.Children.Add(chevron);
+
+        var header = new Border { Style = (Style)FindResource("CardBox"), Child = g, Cursor = System.Windows.Input.Cursors.Hand };
+        header.MouseLeftButtonUp += (_, _) =>
+        {
+            bool open = body.Visibility != Visibility.Visible;
+            body.Visibility = open ? Visibility.Visible : Visibility.Collapsed;
+            chevron.Text = open ? "\uE70E" : "\uE70D";
+        };
+        var root = new StackPanel { Tag = "fold" };
+        root.Children.Add(header);
+        root.Children.Add(body);
+        return root;
     }
 
     void BuildOptimization()
@@ -184,7 +242,7 @@ public partial class SettingsWindow : Window
             }
         };
 
-        AddPage("Optimization", "\uE945", "Optimization", "Small performance boosts from the Windows side.", true, warn,
+        AddPage("Optimization", "\uE945", "Performance", "Small performance boosts from the Windows side.", true, warn,
             Section("Roblox"),
             Row("Roblox priority", "Above normal lets Roblox use the CPU first when other apps compete. High can make other apps, and sometimes sound, stutter.",
                 Choice(new[] { "Normal", "Above normal", "High" },
@@ -220,7 +278,6 @@ public partial class SettingsWindow : Window
         var sliders = new List<(Slider slider, Func<Filters.Look, int> pick)>();
         var after = new Image { Width = 240, Height = 135, Stretch = Stretch.Fill };
 
-        // makes sliders + preview match the current preset (or custom values)
         void ShowLook()
         {
             var look = Filters.CurrentLook(_w);
@@ -230,7 +287,6 @@ public partial class SettingsWindow : Window
             after.Source = Filters.Sample(_w.FilterPreset == "Off" ? null : look);
         }
 
-        // switching to Custom starts from whatever was showing, so nothing jumps
         void SeedCustom()
         {
             var look = Filters.CurrentLook(_w);
@@ -274,7 +330,7 @@ public partial class SettingsWindow : Window
                 label.Text = Fmt(v);
                 if (syncing) return;
                 if (_w.FilterPreset != "Custom")
-                {   // moving a slider makes your own look
+                {
                     SeedCustom();
                     _w.FilterPreset = "Custom";
                     syncing = true; presetButtons["Custom"].IsChecked = true; syncing = false;
@@ -449,11 +505,12 @@ public partial class SettingsWindow : Window
     {
         var tag = new Border
         {
-            CornerRadius = new CornerRadius(4), Padding = new Thickness(5, 0, 5, 1),
+            CornerRadius = new CornerRadius(4), Padding = new Thickness(5, 0, 5, 1), BorderThickness = new Thickness(1),
             Margin = new Thickness(8, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center,
-            Child = new TextBlock { Text = "beta", FontSize = size, FontWeight = FontWeights.SemiBold, Foreground = Brushes.Black }
+            Child = new TextBlock { Text = T("Beta"), FontSize = size }
         };
-        tag.SetResourceReference(Border.BackgroundProperty, "Accent");
+        tag.SetResourceReference(Border.BorderBrushProperty, "Stroke");
+        ((TextBlock)tag.Child).SetResourceReference(TextBlock.ForegroundProperty, "Sub");
         return tag;
     }
 
@@ -478,12 +535,19 @@ public partial class SettingsWindow : Window
 
     void BuildBehavior()
     {
-        AddPage("General", "\uE713", "General", "Launching, updates, Roblox installation and Discord.",
+        AddPage("General", "\uE768", "Launching", "What happens when you press Launch, updates and Discord.",
             Section("Launching"),
             Row("Close FastStrap after launch", "Exit FastStrap once Roblox has started. When off, the home screen comes back.",
                 Toggle(() => _w.CloseAfterLaunch, v => _w.CloseAfterLaunch = v)),
             Row("Update FastStrap automatically", "When you launch Roblox, FastStrap checks for a new version of itself and installs it first. Only takes updates from FastStrap's official GitHub page.",
                 Toggle(() => _w.AutoUpdate, v => _w.AutoUpdate = v)));
+    }
+
+    void BuildExtras()
+    {
+        AddPage("Extras", "\uE734", "Extras", "Handy extras. Everything here is off until you turn it on.",
+            Row("AFK warning", "Warns you with a sound and a pop-up before Roblox kicks you for being idle (about 20 minutes). FastStrap only watches how long you've been away; it never presses keys for you.",
+                Toggle(() => _w.AfkWarning, v => _w.AfkWarning = v)));
     }
 
     void BuildDeployment()
@@ -501,7 +565,6 @@ public partial class SettingsWindow : Window
 
     void BuildAppearance()
     {
-        // thumbnail + Choose / Remove
         var thumb = new Border
         {
             Width = 96, Height = 54, CornerRadius = new CornerRadius(4), BorderThickness = new Thickness(1),
@@ -548,7 +611,6 @@ public partial class SettingsWindow : Window
         bgControls.Children.Add(choose);
         bgControls.Children.Add(remove);
 
-        // dimming slider
         var dimLabel = new TextBlock { Width = 50, TextAlignment = TextAlignment.Right, VerticalAlignment = VerticalAlignment.Center };
         var dim = new Slider
         {
@@ -644,6 +706,11 @@ public partial class SettingsWindow : Window
     {
         AddToPage("Advanced", Section("Tools"),
             Row("FastStrap folder", "Settings and crash logs live here.", Tool("Open", () => OpenFolder(Bootstrapper.Root))),
+            Row("Desktop shortcut", "Puts a FastStrap shortcut on your desktop.", Tool("Create", () =>
+            {
+                var err = Shortcuts.CreateDesktop();
+                StatusText.Text = err == "" ? T("Shortcut created on your desktop.") : F("Couldn't create the shortcut: {0}", err);
+            })),
             Row("Delete downloaded Roblox files", "Removes the installed Roblox. It re-downloads on next launch.", Tool("Delete", () =>
             {
                 if (MessageBox.Show(T("Delete the Roblox files FastStrap installed?"), "FastStrap", MessageBoxButton.YesNo) == MessageBoxResult.Yes)
@@ -657,8 +724,8 @@ public partial class SettingsWindow : Window
                 var installed = Bootstrapper.NewestInstalled();
                 if (installed != null)
                 {
-                    _orig.ApplyAll(installed);   // removes FastStrap's flags from the installed Roblox now
-                    Optimizer.BeforeLaunch(_orig, Path.Combine(installed, "RobloxPlayerBeta.exe")); // clears GPU choice
+                    _orig.ApplyAll(installed);
+                    Optimizer.BeforeLaunch(_orig, Path.Combine(installed, "RobloxPlayerBeta.exe"));
                 }
                 Theme.StoreBackground("");
                 Theme.Apply(_orig);
@@ -667,35 +734,41 @@ public partial class SettingsWindow : Window
             })));
     }
 
-    // ------------------------------------------------------------- plumbing
-
     void AddPage(string name, string glyph, string title, string sub, params UIElement[] content) =>
         AddPage(name, glyph, title, sub, false, content);
 
     void AddPage(string name, string glyph, string title, string sub, bool beta, params UIElement[] content)
     {
         var page = new StackPanel();
-        var heading = new StackPanel { Orientation = Orientation.Horizontal };
+        var heading = new StackPanel { Orientation = Orientation.Horizontal, Tag = "head" };
         heading.Children.Add(new TextBlock { Text = T(title), Style = (Style)FindResource("PageTitle") });
-        if (beta) { heading.Children.Add(BetaTag(13)); heading.Children.Add(RiskBadge(22)); }
+        if (beta) { heading.Children.Add(BetaTag(12)); heading.Children.Add(RiskBadge(20)); }
         page.Children.Add(heading);
-        page.Children.Add(new TextBlock { Text = T(sub), Style = (Style)FindResource("SubText"), Margin = new Thickness(0, 2, 0, 20) });
+        page.Children.Add(new TextBlock { Text = T(sub), Style = (Style)FindResource("SubText"), Margin = new Thickness(0, 2, 0, 20), Tag = "head" });
         foreach (var c in content) page.Children.Add(c);
         page.Visibility = Visibility.Collapsed;
         PageHost.Children.Add(page);
         _pages[name] = page;
 
         var label = new StackPanel { Orientation = Orientation.Horizontal };
-        label.Children.Add(new TextBlock { FontFamily = new FontFamily("Segoe MDL2 Assets"), Text = glyph, Width = 30 });
-        label.Children.Add(new TextBlock { Text = T(name), VerticalAlignment = VerticalAlignment.Center });
-        if (beta) { label.Children.Add(BetaTag(10)); label.Children.Add(RiskBadge(15)); }
+        label.Children.Add(new TextBlock { FontFamily = new FontFamily("Segoe MDL2 Assets"), Text = glyph, Width = 30, VerticalAlignment = VerticalAlignment.Center });
+        label.Children.Add(new TextBlock { Text = T(title), VerticalAlignment = VerticalAlignment.Center });
+        if (beta) label.Children.Add(BetaTag(10));
         var rb = new RadioButton { GroupName = "nav", Style = (Style)FindResource("Nav"), Content = label };
-        rb.Checked += (_, _) => ShowPage(name);
+        rb.Checked += (_, _) => { _current = name; if (SearchBox.Text.Length > 0) SearchBox.Text = ""; else ShowPage(name); };
         NavPanel.Children.Add(rb);
         _nav[name] = rb;
     }
 
-    /// Adds a section to a page that was already built (used to keep the number of tabs small).
+    string _current = "Graphics";
+
+    void NavSeparator()
+    {
+        var line = new Border { Height = 1, Margin = new Thickness(20, 8, 20, 8) };
+        line.SetResourceReference(Border.BackgroundProperty, "Stroke");
+        NavPanel.Children.Add(line);
+    }
+
     void AddToPage(string name, params UIElement[] content)
     {
         var page = (StackPanel)_pages[name];
@@ -706,6 +779,49 @@ public partial class SettingsWindow : Window
     {
         foreach (var kv in _pages)
             kv.Value.Visibility = kv.Key == name ? Visibility.Visible : Visibility.Collapsed;
+    }
+
+    void Search(string query)
+    {
+        SearchHint.Visibility = query.Length == 0 ? Visibility.Visible : Visibility.Collapsed;
+        var q = query.Trim().ToLowerInvariant();
+        foreach (var page in _pages.Values.Cast<StackPanel>())
+        {
+            bool any = Filter(page, q, true);
+            page.Visibility = q.Length == 0 ? Visibility.Collapsed : any ? Visibility.Visible : Visibility.Collapsed;
+        }
+        if (q.Length == 0) ShowPage(_current);
+        StatusText.Text = q.Length > 0 && _pages.Values.All(p => p.Visibility != Visibility.Visible) ? T("No settings match your search.") : "";
+    }
+
+    static bool Filter(Panel panel, string q, bool top)
+    {
+        bool any = false;
+        foreach (UIElement child in panel.Children)
+        {
+            var tag = (child as FrameworkElement)?.Tag as string;
+            if (q.Length == 0)
+            {
+                child.Visibility = Visibility.Visible;
+                if (tag == "fold") { var f = (StackPanel)child; Filter(f, q, false); f.Children[1].Visibility = Visibility.Collapsed; }
+                continue;
+            }
+            bool show;
+            if (tag == "head") show = true;
+            else if (tag != null && tag.StartsWith("row|")) show = tag.Contains(q);
+            else if (tag == "fold")
+            {
+                var f = (StackPanel)child;
+                var body = (Panel)f.Children[1];
+                show = Filter(body, q, false);
+                body.Visibility = show ? Visibility.Visible : Visibility.Collapsed;
+                f.Children[0].Visibility = Visibility.Collapsed;
+            }
+            else show = false;
+            child.Visibility = show ? Visibility.Visible : Visibility.Collapsed;
+            if (show && tag != "head") any = true;
+        }
+        return any;
     }
 
     Border Row(string title, string desc, FrameworkElement control)
@@ -722,7 +838,7 @@ public partial class SettingsWindow : Window
         Grid.SetColumn(control, 1);
         g.Children.Add(text);
         g.Children.Add(control);
-        return new Border { Style = (Style)FindResource("CardBox"), Child = g };
+        return new Border { Style = (Style)FindResource("CardBox"), Child = g, Tag = "row|" + (T(title) + " " + T(desc)).ToLowerInvariant() };
     }
 
     FrameworkElement Toggle(Func<bool> get, Action<bool> set)
@@ -791,8 +907,8 @@ public partial class SettingsWindow : Window
         Settings.ParseFlags(_w.CustomFlags, out var bad);
         if (bad.Count > 0)
             MessageBox.Show(T("These custom flags aren't on Roblox's allowed list, so Roblox would ignore them. They won't be used:") + "\n\n" + string.Join("\n", bad), "FastStrap");
-        _w.BackgroundImage = Theme.StoreBackground(_w.BackgroundImage); // keep our own copy of the picture
-        if (_w.ActiveProfile != "" && !Profiles.Matches(_w.ActiveProfile, _w)) _w.ActiveProfile = ""; // edited since
+        _w.BackgroundImage = Theme.StoreBackground(_w.BackgroundImage);
+        if (_w.ActiveProfile != "" && !Profiles.Matches(_w.ActiveProfile, _w)) _w.ActiveProfile = "";
         bool languageChanged = _w.Language != _orig.Language;
         _w.LanguageChosen = true;
         _orig.CopyFrom(_w);
@@ -800,15 +916,15 @@ public partial class SettingsWindow : Window
 
         if (_gameMode != Optimizer.GameMode) Optimizer.GameMode = _gameMode;
         if (_noRecording != Optimizer.GameRecordingOff) Optimizer.GameRecordingOff = _noRecording;
-        Optimizer.ApplyToRoblox(_orig); // priority/throttling take effect right away if Roblox is open
+        Optimizer.ApplyToRoblox(_orig);
         if (RobloxRunning())
         {
-            Filters.Start(_orig);                 // filter follows the new look right away
-            GameWatcher.StartForRunning(_orig);   // Discord / server location, if just turned on
+            Filters.Start(_orig);
+            GameWatcher.StartForRunning(_orig);
+            if (_orig.AfkWarning) AfkWarning.Start(_orig); else AfkWarning.Stop();
             Tray.Show();
         }
 
-        // apply straight away to the installed Roblox, not only at launch
         var dir = Bootstrapper.NewestInstalled();
         if (dir == null)
             StatusText.Text = T("Saved. Your settings are applied the first time you launch Roblox.");
@@ -825,11 +941,10 @@ public partial class SettingsWindow : Window
         return true;
     }
 
-    /// The new language is used from the next start. Restart now if nothing is running in the background.
     void OfferRestartForLanguage()
     {
-        Loc.Load(_orig.Language); // so this question already appears in the new language
-        bool busy = !Optimizer.Session.IsCompleted || !Filters.Session.IsCompleted || !GameWatcher.Session.IsCompleted;
+        Loc.Load(_orig.Language);
+        bool busy = !Optimizer.Session.IsCompleted || !Filters.Session.IsCompleted || !GameWatcher.Session.IsCompleted || !AfkWarning.Session.IsCompleted;
         if (busy)
         {
             MessageBox.Show(this, T("The new language is used the next time FastStrap starts."), "FastStrap");

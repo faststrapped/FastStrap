@@ -2,86 +2,51 @@
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:l="clr-namespace:FastStrap"
-        Title="FastStrap" Width="440" SizeToContent="Height" ResizeMode="NoResize" Icon="FastStrap.ico"
+        Title="FastStrap" Width="460" SizeToContent="Height" ResizeMode="NoResize" Icon="FastStrap.ico"
         WindowStartupLocation="CenterScreen" Background="{DynamicResource Bg}"
         TextElement.Foreground="{DynamicResource Fg}" FontFamily="Segoe UI" FontSize="14">
   <Window.TaskbarItemInfo>
     <TaskbarItemInfo ProgressState="None"/>
   </Window.TaskbarItemInfo>
 
-  <Window.Resources>
-    <!-- Rounded bar with a light sweep moving across the filled part -->
-    <Style x:Key="FancyBar" TargetType="ProgressBar">
-      <Setter Property="Template">
-        <Setter.Value>
-          <ControlTemplate TargetType="ProgressBar">
-            <Grid>
-              <Border x:Name="PART_Track" CornerRadius="3" Background="{TemplateBinding Background}"/>
-              <Border x:Name="PART_Indicator" CornerRadius="3" Background="{TemplateBinding Foreground}"
-                      HorizontalAlignment="Left" ClipToBounds="True">
-                <Rectangle x:Name="Glint" Width="90" HorizontalAlignment="Left">
-                  <Rectangle.Fill>
-                    <LinearGradientBrush StartPoint="0,0.5" EndPoint="1,0.5">
-                      <GradientStop Color="#00FFFFFF" Offset="0"/>
-                      <GradientStop Color="#77FFFFFF" Offset="0.5"/>
-                      <GradientStop Color="#00FFFFFF" Offset="1"/>
-                    </LinearGradientBrush>
-                  </Rectangle.Fill>
-                  <Rectangle.RenderTransform>
-                    <TranslateTransform X="-90"/>
-                  </Rectangle.RenderTransform>
-                </Rectangle>
-              </Border>
-            </Grid>
-            <ControlTemplate.Triggers>
-              <EventTrigger RoutedEvent="FrameworkElement.Loaded">
-                <BeginStoryboard>
-                  <Storyboard RepeatBehavior="Forever">
-                    <DoubleAnimation Storyboard.TargetName="Glint"
-                                     Storyboard.TargetProperty="(UIElement.RenderTransform).(TranslateTransform.X)"
-                                     From="-90" To="480" Duration="0:0:1.6"/>
-                  </Storyboard>
-                </BeginStoryboard>
-              </EventTrigger>
-            </ControlTemplate.Triggers>
-          </ControlTemplate>
-        </Setter.Value>
-      </Setter>
-    </Style>
-  </Window.Resources>
-
-  <StackPanel Margin="28" VerticalAlignment="Center">
-
-    <!-- Only shown when Roblox is downloaded for the first time (or reinstalled) -->
-    <StackPanel x:Name="InstallHeader" Visibility="Collapsed" HorizontalAlignment="Center" Margin="0,6,0,22">
-      <Grid Width="104" Height="104" HorizontalAlignment="Center">
-        <Ellipse Stroke="{DynamicResource Stroke}" StrokeThickness="3" Margin="2"/>
-        <!-- spinning arc -->
-        <Path x:Name="Ring" Stroke="{DynamicResource Accent}" StrokeThickness="3"
-              StrokeStartLineCap="Round" StrokeEndLineCap="Round"
-              Data="M 52,3.5 A 48.5,48.5 0 0 1 100.5,52">
-          <Path.RenderTransform>
-            <RotateTransform x:Name="RingSpin" CenterX="52" CenterY="52"/>
-          </Path.RenderTransform>
-        </Path>
-        <!-- full ring shown when the install is done -->
-        <Ellipse x:Name="DoneRing" Stroke="{DynamicResource Accent}" StrokeThickness="3" Margin="2" Opacity="0"/>
-        <Image Source="pack://application:,,,/FastStrap.png" Width="60" Height="60"
+  <StackPanel Margin="28,24,28,28" VerticalAlignment="Center">
+    <StackPanel Orientation="Horizontal" Margin="0,0,0,18">
+      <Grid Width="52" Height="52">
+        <Grid x:Name="InstallHeader" Visibility="Collapsed">
+          <Ellipse Stroke="{DynamicResource Stroke}" StrokeThickness="2" Margin="1"/>
+          <Path x:Name="Ring" Stroke="{DynamicResource Accent}" StrokeThickness="2"
+                StrokeStartLineCap="Round" StrokeEndLineCap="Round"
+                Data="M 26,1 A 25,25 0 0 1 51,26">
+            <Path.RenderTransform>
+              <RotateTransform x:Name="RingSpin" CenterX="26" CenterY="26"/>
+            </Path.RenderTransform>
+          </Path>
+          <Ellipse x:Name="DoneRing" Stroke="{DynamicResource Accent}" StrokeThickness="2" Margin="1" Opacity="0"/>
+        </Grid>
+        <Image Source="pack://application:,,,/FastStrap.png" Width="36" Height="36"
                RenderOptions.BitmapScalingMode="HighQuality" RenderTransformOrigin="0.5,0.5">
           <Image.RenderTransform>
             <ScaleTransform x:Name="LogoPulse"/>
           </Image.RenderTransform>
         </Image>
       </Grid>
-      <TextBlock x:Name="InstallTitle" Text="{l:Tr 'Installing Roblox'}" FontSize="20" FontWeight="SemiBold"
-                 HorizontalAlignment="Center" Margin="0,18,0,2"/>
-      <TextBlock Text="{l:Tr 'This only happens the first time. Later launches are much quicker.'}"
-                 Style="{StaticResource SubText}" HorizontalAlignment="Center" TextAlignment="Center"/>
+      <StackPanel Margin="14,0,0,0" VerticalAlignment="Center">
+        <TextBlock x:Name="InstallTitle" Text="{l:Tr 'Launching Roblox'}" FontSize="18" FontWeight="SemiBold"/>
+        <TextBlock x:Name="StatusText" Text="{l:Tr 'Checking for updates…'}" Style="{StaticResource SubText}" Margin="0,2,0,0"/>
+      </StackPanel>
     </StackPanel>
 
-    <TextBlock x:Name="StatusText" Text="{l:Tr 'Checking for updates…'}" FontSize="15" Margin="0,0,0,14"/>
-    <ProgressBar x:Name="Bar" Height="6" Minimum="0" Maximum="100" Value="0" Style="{StaticResource FancyBar}"
-                 Foreground="{DynamicResource Accent}" Background="{DynamicResource Stroke}" BorderThickness="0"/>
-    <TextBlock x:Name="DetailText" Style="{StaticResource SubText}" Margin="0,10,0,0" Visibility="Collapsed"/>
+    <ProgressBar x:Name="Bar" Height="4" Minimum="0" Maximum="100" Value="0"
+                 Foreground="{DynamicResource Accent}" Background="{DynamicResource Stroke}" BorderThickness="0">
+      <ProgressBar.Template>
+        <ControlTemplate TargetType="ProgressBar">
+          <Grid>
+            <Border x:Name="PART_Track" CornerRadius="2" Background="{TemplateBinding Background}"/>
+            <Border x:Name="PART_Indicator" CornerRadius="2" Background="{TemplateBinding Foreground}" HorizontalAlignment="Left"/>
+          </Grid>
+        </ControlTemplate>
+      </ProgressBar.Template>
+    </ProgressBar>
+    <TextBlock x:Name="DetailText" Style="{StaticResource SubText}" FontSize="12" Margin="0,10,0,0" Visibility="Collapsed"/>
   </StackPanel>
 </Window>

@@ -19,9 +19,6 @@ using System.Windows.Threading;
 
 namespace FastStrap;
 
-/// Follows which game you're in by reading Roblox's own log file (the same way Bloxstrap
-/// does it), for Discord Rich Presence and the server location popup. Read-only: nothing
-/// is added to or changed in Roblox.
 public static class GameWatcher
 {
     static readonly Regex Joining = new(@"! Joining game '([0-9a-fA-F\-]{36})' place ([0-9]+) at ([0-9\.]+)");
@@ -48,7 +45,6 @@ public static class GameWatcher
     static int _ticks, _gone;
     static bool _seen, _busy;
 
-    // current game
     static string? _placeId, _ip;
     static DateTime _joinSeen, _joinedAt;
     static bool _pending;
@@ -57,7 +53,6 @@ public static class GameWatcher
 
     static bool Wanted(Settings s) => (s.DiscordPresence && DiscordRpc.Available) || s.ShowServerLocation;
 
-    /// Call on the UI thread when Roblox starts. "since" = when Roblox was started.
     public static void Start(Settings s, DateTime since)
     {
         _s = s;
@@ -71,7 +66,6 @@ public static class GameWatcher
         _timer.Start();
     }
 
-    /// For when settings are saved while Roblox is already open.
     public static void StartForRunning(Settings s)
     {
         var ps = Process.GetProcessesByName("RobloxPlayerBeta");
@@ -119,12 +113,11 @@ public static class GameWatcher
                     continue;
                 }
                 m = Udmux.Match(line);
-                if (m.Success) { _ip = m.Groups[1].Value; continue; } // the public address, better for location
+                if (m.Success) { _ip = m.Groups[1].Value; continue; }
                 if (_pending && Joined.IsMatch(line)) { joinedNow = true; continue; }
                 if (LeftMarkers.Any(line.Contains)) { leftNow = true; _pending = false; joinedNow = false; }
             }
 
-            // in case Roblox changes its "joined" line: treat 10 s after joining as joined
             if (_pending && !joinedNow && (DateTime.Now - _joinSeen).TotalSeconds > 10) joinedNow = true;
 
             if (joinedNow) { _pending = false; await OnJoinedAsync(); }
@@ -185,8 +178,6 @@ public static class GameWatcher
 
     static string Trim(string s) => s.Length > 120 ? s[..117] + "..." : s;
 
-    // ---- log file
-
     static string LogDir => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Roblox", "logs");
 
     static string? FindLog()
@@ -211,11 +202,9 @@ public static class GameWatcher
         }
         if (text.Length == 0) return Array.Empty<string>();
         var lines = (_partial + text).Split('\n');
-        _partial = lines[^1]; // last piece may be a half-written line
+        _partial = lines[^1];
         return lines[..^1];
     }
-
-    // ---- Roblox game info (public Roblox web APIs)
 
     record Game(string Name, string Creator, string? Icon);
     static readonly Dictionary<string, Game> GameCache = new();
@@ -249,8 +238,6 @@ public static class GameWatcher
         catch { return null; }
     }
 
-    // ---- server location
-
     static bool IsPublic(string ip)
     {
         if (!IPAddress.TryParse(ip, out var a)) return false;
@@ -280,8 +267,6 @@ public static class GameWatcher
     }
 }
 
-/// Small popup in the bottom-right corner that fades away by itself. Clicks pass through it,
-/// so it never takes focus from the game.
 public sealed class Toast : Window
 {
     public static void Show(string title, string text) => new Toast(title, text).Show();
@@ -328,7 +313,7 @@ public sealed class Toast : Window
         SourceInitialized += (_, _) =>
         {
             var h = new WindowInteropHelper(this).Handle;
-            SetWindowLong(h, -20, GetWindowLong(h, -20) | 0x20 | 0x80 | 0x08000000); // click-through, no Alt+Tab, no focus
+            SetWindowLong(h, -20, GetWindowLong(h, -20) | 0x20 | 0x80 | 0x08000000);
         };
         Loaded += async (_, _) =>
         {

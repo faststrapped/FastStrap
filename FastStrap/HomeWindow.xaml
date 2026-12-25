@@ -2,72 +2,77 @@
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:l="clr-namespace:FastStrap"
-        Title="FastStrap" Width="780" SizeToContent="Height" MinHeight="340" ResizeMode="CanMinimize" Icon="FastStrap.ico"
+        Title="FastStrap" Width="1000" Height="640" MinWidth="900" MinHeight="560" ResizeMode="CanMinimize" Icon="FastStrap.ico"
         WindowStartupLocation="CenterScreen" Background="{DynamicResource Bg}"
         TextElement.Foreground="{DynamicResource Fg}" FontFamily="Segoe UI" FontSize="14">
-  <StackPanel Margin="36,24">
-  <Grid>
+  <Grid Margin="32,20,32,20">
     <Grid.ColumnDefinitions>
-      <ColumnDefinition Width="280"/>
+      <ColumnDefinition Width="330"/>
+      <ColumnDefinition Width="32"/>
       <ColumnDefinition Width="*"/>
     </Grid.ColumnDefinitions>
 
-    <StackPanel Grid.Column="0" VerticalAlignment="Center">
-      <StackPanel Orientation="Horizontal" Margin="0,0,0,22">
-        <Image Source="pack://application:,,,/FastStrap.png" Width="64" Height="64"
-               RenderOptions.BitmapScalingMode="HighQuality"/>
-        <StackPanel Margin="16,0,0,0" VerticalAlignment="Center">
-          <TextBlock Text="FastStrap" FontSize="26" FontWeight="SemiBold"/>
-          <TextBlock x:Name="VersionText" Style="{StaticResource SubText}"/>
+    <DockPanel Grid.Column="0">
+      <StackPanel DockPanel.Dock="Top">
+        <StackPanel Orientation="Horizontal" Margin="0,0,0,22">
+          <Image Source="pack://application:,,,/FastStrap.png" Width="60" Height="60"
+                 RenderOptions.BitmapScalingMode="HighQuality"/>
+          <StackPanel Margin="14,0,0,0" VerticalAlignment="Center">
+            <TextBlock Text="FastStrap" FontSize="26" FontWeight="SemiBold"/>
+            <TextBlock x:Name="VersionText" Style="{StaticResource SubText}" FontSize="13"/>
+          </StackPanel>
         </StackPanel>
+
+        <Button x:Name="LaunchBtn" Style="{StaticResource BigAccentBtn}">
+          <StackPanel Orientation="Horizontal">
+            <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE768;" FontSize="13" VerticalAlignment="Center" Margin="0,0,10,0"/>
+            <TextBlock Text="{l:Tr 'Launch Roblox'}"/>
+          </StackPanel>
+        </Button>
+
+        <UniformGrid Columns="2" Margin="0,10,0,0">
+          <Button x:Name="SettingsBtn" Content="{l:Tr 'Settings'}" Style="{StaticResource Btn}" Margin="0,0,4,0" Height="36"/>
+          <Button x:Name="ServersBtn" Content="{l:Tr 'Server finder'}" Style="{StaticResource Btn}" Margin="4,0,0,0" Height="36"/>
+        </UniformGrid>
+
+        <TextBlock Text="{l:Tr 'Profile'}" FontSize="13" Margin="0,22,0,6"/>
+        <ComboBox x:Name="ProfileBox" Style="{StaticResource Combo}"/>
+        <TextBlock x:Name="ProfileStatus" Style="{StaticResource SubText}" Margin="0,6,0,0"/>
+
+        <Button x:Name="StudioBtn" Style="{StaticResource BigAccentBtn}" Background="{DynamicResource Studio}" Margin="0,14,0,0">
+          <StackPanel Orientation="Horizontal">
+            <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE768;" FontSize="13" VerticalAlignment="Center" Margin="0,0,10,0"/>
+            <TextBlock Text="{l:Tr 'Launch Roblox Studio'}"/>
+          </StackPanel>
+        </Button>
       </StackPanel>
-      <TextBlock x:Name="AboutLink" Text="{l:Tr 'About FastStrap'}" Foreground="{DynamicResource Accent}"
-                 Cursor="Hand" Margin="4,0,0,0"/>
-      <TextBlock Margin="4,6,0,0" FontSize="11" Foreground="{DynamicResource Sub}">
-        <Run Text="© 2026 FastStrap."/> <Run Text="{l:Tr 'All rights reserved.'}"/>
-      </TextBlock>
-    </StackPanel>
 
-    <StackPanel Grid.Column="1" VerticalAlignment="Center">
-      <Button x:Name="LaunchBtn" Style="{StaticResource CardButton}">
-        <Grid>
-          <Grid.ColumnDefinitions>
-            <ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/>
-          </Grid.ColumnDefinitions>
-          <TextBlock Grid.Column="0" FontFamily="Segoe MDL2 Assets" FontSize="18" Text="&#xE72A;" Margin="0,0,18,0"/>
-          <TextBlock Grid.Column="1" Text="{l:Tr 'Launch Roblox'}" FontSize="15"/>
-          <TextBlock Grid.Column="2" FontFamily="Segoe MDL2 Assets" FontSize="12" Text="&#xE76C;"/>
-        </Grid>
-      </Button>
-      <Button x:Name="SettingsBtn" Style="{StaticResource CardButton}">
-        <Grid>
-          <Grid.ColumnDefinitions>
-            <ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/>
-          </Grid.ColumnDefinitions>
-          <TextBlock Grid.Column="0" FontFamily="Segoe MDL2 Assets" FontSize="18" Text="&#xE713;" Margin="0,0,18,0"/>
-          <TextBlock Grid.Column="1" Text="{l:Tr 'Configure settings'}" FontSize="15"/>
-          <TextBlock Grid.Column="2" FontFamily="Segoe MDL2 Assets" FontSize="12" Text="&#xE76C;"/>
-        </Grid>
-      </Button>
-
-      <!-- one-click profile switcher (profiles are made in Configure settings > Profiles) -->
-      <StackPanel Margin="2,8,0,0">
-        <TextBlock Text="{l:Tr 'Profile'}" Style="{StaticResource SubText}" Margin="0,0,0,6"/>
-        <WrapPanel x:Name="ProfileChips"/>
-        <TextBlock x:Name="ProfileStatus" Style="{StaticResource SubText}" Margin="0,2,0,0"/>
+      <StackPanel DockPanel.Dock="Bottom" VerticalAlignment="Bottom">
+        <TextBlock FontSize="12">
+          <Hyperlink x:Name="AboutLink" Foreground="{DynamicResource Accent}" TextDecorations="{x:Null}"><Run Text="{l:Tr 'About FastStrap'}"/></Hyperlink>
+          <Run Text=" · " Foreground="{DynamicResource Sub}"/>
+          <Hyperlink x:Name="DiscordLink" Foreground="{DynamicResource Accent}" TextDecorations="{x:Null}"><Run Text="Discord"/></Hyperlink>
+        </TextBlock>
+        <TextBlock FontSize="12" Foreground="{DynamicResource Sub}" Margin="0,4,0,0">
+          <Run Text="© 2026 FastStrap."/> <Run Text="{l:Tr 'All rights reserved.'}"/>
+        </TextBlock>
       </StackPanel>
-    </StackPanel>
-  </Grid>
-
-  <!-- recent games: one click rejoins, "Servers" opens the server finder -->
-  <StackPanel x:Name="RecentPanel" Margin="0,22,0,0">
-    <DockPanel Margin="2,0,0,10">
-      <TextBlock x:Name="FindServersLink" DockPanel.Dock="Right" Text="{l:Tr 'Find servers for any game'}"
-                 Foreground="{DynamicResource Accent}" Cursor="Hand" FontSize="13" VerticalAlignment="Center"/>
-      <TextBlock Text="{l:Tr 'Recent games'}" FontSize="15" FontWeight="SemiBold" VerticalAlignment="Center"/>
     </DockPanel>
-    <WrapPanel x:Name="RecentGames"/>
-    <TextBlock x:Name="RecentStatus" Style="{StaticResource SubText}" Margin="2,0,0,0" TextWrapping="Wrap"/>
-  </StackPanel>
-  </StackPanel>
+
+    <DockPanel Grid.Column="2" x:Name="RecentPanel">
+      <DockPanel DockPanel.Dock="Top" Margin="0,6,0,12">
+        <TextBlock DockPanel.Dock="Right" FontSize="13" VerticalAlignment="Bottom">
+          <Hyperlink x:Name="FindServersLink" Foreground="{DynamicResource Accent}" TextDecorations="{x:Null}"><Run Text="{l:Tr 'Find servers for any game'}"/></Hyperlink>
+        </TextBlock>
+        <TextBlock Text="{l:Tr 'Recent games'}" FontSize="18" FontWeight="SemiBold"/>
+      </DockPanel>
+      <TextBlock x:Name="RecentStatus" DockPanel.Dock="Top" Style="{StaticResource SubText}" FontSize="13"/>
+      <Border VerticalAlignment="Top" Background="{DynamicResource Card}" BorderBrush="{DynamicResource CardLine}"
+              BorderThickness="1" CornerRadius="6" x:Name="RecentBox">
+        <ScrollViewer VerticalScrollBarVisibility="Auto">
+          <StackPanel x:Name="RecentGames"/>
+        </ScrollViewer>
+      </Border>
+    </DockPanel>
+  </Grid>
 </Window>

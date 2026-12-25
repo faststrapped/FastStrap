@@ -11,7 +11,6 @@ using System.Text.Json;
 
 namespace FastStrap;
 
-/// Progress for the Roblox download. Percent is 0..100; bytes are 0 when unknown.
 public record InstallProgress(string Message, double Percent, long BytesDone = 0, long BytesTotal = 0);
 
 public static class Bootstrapper
@@ -22,7 +21,6 @@ public static class Bootstrapper
         Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "FastStrap");
     public static string VersionsDir => Path.Combine(Root, "Versions");
 
-    // package zip -> folder inside the version directory
     static readonly Dictionary<string, string> Map = new()
     {
         ["RobloxApp.zip"] = "", ["shaders.zip"] = "shaders", ["ssl.zip"] = "ssl",
@@ -60,7 +58,6 @@ public static class Bootstrapper
         var manifest = await Http.GetStringAsync($"https://setup.rbxcdn.com/{version}-rbxPkgManifest.txt");
         var lines = manifest.Split('\n').Select(l => l.Trim()).Where(l => l.Length > 0).ToArray();
 
-        // format: "v0", then groups of 4 lines: name, md5, packed size, unpacked size
         var pkgs = new List<(string name, string md5, long size)>();
         for (int i = 1; i + 3 < lines.Length; i += 4)
             if (lines[i].EndsWith(".zip") && Map.ContainsKey(lines[i]))
@@ -83,7 +80,6 @@ public static class Bootstrapper
             int idx = i;
             var bytes = await DownloadAsync($"https://setup.rbxcdn.com/{version}-{name}", got =>
             {
-                // don't flood the UI: about 12 updates a second is plenty
                 if (clock.ElapsedMilliseconds - lastReport < 80) return;
                 lastReport = clock.ElapsedMilliseconds;
                 progress.Report(new(label, Pct(done + got, idx), done + got, total));
@@ -92,7 +88,6 @@ public static class Bootstrapper
 
             progress.Report(new(F("Unpacking {0}", name), Pct(done, i + 1), done, total));
             var target = Path.Combine(dir, Map[name]);
-            // checksum + unzip off the UI thread, so the window keeps animating
             await Task.Run(() =>
             {
                 var got = Convert.ToHexString(MD5.HashData(bytes)).ToLowerInvariant();
@@ -130,9 +125,6 @@ public static class Bootstrapper
         return ms.ToArray();
     }
 
-    // Roblox zips use backslashes / leading slashes in entry names, which
-    // ZipFile.ExtractToDirectory rejects. Normalise each path, then extract,
-    // while still refusing anything that would land outside the target folder.
     static void ExtractSafe(ZipArchive zip, string target)
     {
         var root = Path.GetFullPath(target).TrimEnd(Path.DirectorySeparatorChar) + Path.DirectorySeparatorChar;
@@ -174,11 +166,9 @@ public static class Bootstrapper
         if (!Directory.Exists(VersionsDir)) return;
         foreach (var d in Directory.GetDirectories(VersionsDir))
             if (Path.GetFileName(d) != keep)
-                try { Directory.Delete(d, true); } catch { /* in use */ }
+                try { Directory.Delete(d, true); } catch { }
     }
 
-    /// If FastStrap was moved, Roblox links would still point at the old location.
-    /// Only touches links that already point at a FastStrap exe.
     public static void RefreshProtocolPath()
     {
         try
