@@ -535,7 +535,7 @@ public partial class SettingsWindow : Window
 
     void BuildBehavior()
     {
-        AddPage("General", "\uE768", "Launching", "What happens when you press Launch, updates and Discord.",
+        AddPage("General", "\uE713", "Behavior", "What happens when you press Launch, updates and Discord.",
             Section("Launching"),
             Row("Close FastStrap after launch", "Exit FastStrap once Roblox has started. When off, the home screen comes back.",
                 Toggle(() => _w.CloseAfterLaunch, v => _w.CloseAfterLaunch = v)),
