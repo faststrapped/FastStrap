@@ -192,7 +192,19 @@ public partial class LaunchWindow : Window
                     var choice = _s.SkyChoice;
                     var skyError = await Skies.PrepareAsync(choice);
                     if (skyError != null) choice = "";
-                    skyError ??= await Task.Run(() => Skies.Apply(dir, choice));
+                    if (skyError == null)
+                    {
+                        var done = new TaskCompletionSource<string?>();
+                        var worker = new System.Threading.Thread(() =>
+                        {
+                            try { done.SetResult(Skies.Apply(dir, choice)); }
+                            catch (Exception e) { done.SetResult(e.Message); }
+                        });
+                        worker.SetApartmentState(System.Threading.ApartmentState.STA);
+                        worker.IsBackground = true;
+                        worker.Start();
+                        skyError = await done.Task;
+                    }
                     if (skyError != null) Toast.Show(T("Custom sky"), F("The sky couldn't be applied: {0}", skyError));
                 }
                 Optimizer.BeforeLaunch(_s, exe);

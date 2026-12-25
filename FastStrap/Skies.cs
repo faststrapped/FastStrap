@@ -162,6 +162,7 @@ public static class Skies
         try
         {
             var targets = SkyFolders(versionDir);
+            Log($"apply '{choice}' to {Path.GetFileName(versionDir)}: {targets.Count} sky folder(s): {string.Join(", ", targets.Select(t => Path.GetRelativePath(versionDir, t)))}");
             var root = Path.Combine(Backups, Path.GetFileName(versionDir));
             var src = SourceDir(choice);
             bool on = src != null && Directory.Exists(src) && Directory.GetFiles(src).Length > 0;
@@ -217,13 +218,19 @@ public static class Skies
             }
             if (!on && Directory.Exists(root) && !Directory.EnumerateFileSystemEntries(root).Any()) Directory.Delete(root, true);
             CleanBackups();
+            Log(on ? "done" : "restored original sky");
             return null;
         }
-        catch (Exception e) { return e.Message; }
+        catch (Exception e) { Log("error: " + e); return e.Message; }
     }
 
-    static string? TargetFor(string target, string face) =>
-        Directory.GetFiles(target).FirstOrDefault(f => Path.GetFileNameWithoutExtension(f).EndsWith("_" + face, StringComparison.OrdinalIgnoreCase));
+    static string? TargetFor(string target, string face)
+    {
+        var matches = Directory.GetFiles(target)
+            .Where(f => Path.GetFileNameWithoutExtension(f).EndsWith("_" + face, StringComparison.OrdinalIgnoreCase)).ToArray();
+        return matches.FirstOrDefault(f => Path.GetFileName(f).StartsWith("sky", StringComparison.OrdinalIgnoreCase))
+            ?? matches.FirstOrDefault(f => !Path.GetFileName(f).StartsWith("indoor", StringComparison.OrdinalIgnoreCase));
+    }
 
     static void CleanBackups()
     {
@@ -233,42 +240,147 @@ public static class Skies
                 try { Directory.Delete(old, true); } catch { }
     }
 
+    static string LogFile => Path.Combine(Bootstrapper.Root, "sky-log.txt");
+
+    static void Log(string line)
+    {
+        try { File.AppendAllText(LogFile, DateTime.Now.ToString("HH:mm:ss ") + line + Environment.NewLine); } catch { }
+    }
+
     static string? WriteLike(string image, string original, string dest)
     {
-        var head = new byte[64];
-        using (var fs = File.OpenRead(original)) fs.Read(head, 0, head.Length);
+        var orig = File.ReadAllBytes(original);
+        bool dds = orig.Length > 128 && orig[0] == 'D' && orig[1] == 'D' && orig[2] == 'S' && orig[3] == ' ';
+        bool ktx = orig.Length > 64 && orig[0] == 0xAB && orig[1] == 'K' && orig[2] == 'T' && orig[3] == 'X' && orig[5] == '1' && orig[6] == '1';
+        if (!dds && !ktx) { Log("unknown format in " + original); return T("This Roblox version uses a sky format FastStrap can't write yet. Your own .tex sky files still work."); }
 
-        bool dds = head[0] == 'D' && head[1] == 'D' && head[2] == 'S' && head[3] == ' ';
-        bool ktx = head[0] == 0xAB && head[1] == 'K' && head[2] == 'T' && head[3] == 'X' && head[5] == '1' && head[6] == '1';
-        if (!dds && !ktx) return T("This Roblox version uses a sky format FastStrap can't write yet. Your own .tex sky files still work.");
-
-        int w = dds ? BitConverter.ToInt32(head, 16) : BitConverter.ToInt32(head, 36);
-        int h = dds ? BitConverter.ToInt32(head, 12) : BitConverter.ToInt32(head, 40);
-        if (w <= 0 || h <= 0 || w > 4096 || h > 4096) { w = 512; h = 512; }
-
-        var px = LoadBgra(image, w, h);
-        using var o = new BinaryWriter(File.Create(dest));
         if (dds)
         {
-            o.Write(0x20534444u);
-            o.Write(124u); o.Write(0x100Fu); o.Write((uint)h); o.Write((uint)w); o.Write((uint)(w * 4));
-            o.Write(0u); o.Write(0u);
-            for (int i = 0; i < 11; i++) o.Write(0u);
-            o.Write(32u); o.Write(0x41u); o.Write(0u); o.Write(32u);
-            o.Write(0x00FF0000u); o.Write(0x0000FF00u); o.Write(0x000000FFu); o.Write(0xFF000000u);
-            o.Write(0x1000u); o.Write(0u); o.Write(0u); o.Write(0u); o.Write(0u);
-            o.Write(px);
+            int h = BitConverter.ToInt32(orig, 12), w = BitConverter.ToInt32(orig, 16);
+            int mips = Math.Max(1, BitConverter.ToInt32(orig, 28));
+            var fourcc = System.Text.Encoding.ASCII.GetString(orig, 84, 4);
+            Log($"{Path.GetFileName(dest)}: original {w}x{h} {fourcc} mips={mips} size={orig.Length}");
+            if (w <= 0 || h <= 0 || w > 4096 || h > 4096) { w = 1024; h = 1024; }
+
+            if (fourcc == "DXT1" || fourcc == "DXT5")
+            {
+                var px = LoadBgra(image, w, h);
+                using var ms = new MemoryStream();
+                ms.Write(orig, 0, 128);
+                int lw = w, lh = h;
+                for (int m = 0; m < mips; m++)
+                {
+                    Compress(px, lw, lh, fourcc == "DXT5", ms);
+                    if (lw == 1 && lh == 1) break;
+                    (px, lw, lh) = Half(px, lw, lh);
+                }
+                File.WriteAllBytes(dest, ms.ToArray());
+                Log($"{Path.GetFileName(dest)}: wrote {ms.Length} bytes");
+                return null;
+            }
+            var raw = LoadBgra(image, w, h);
+            using (var o = new BinaryWriter(File.Create(dest)))
+            {
+                o.Write(0x20534444u);
+                o.Write(124u); o.Write(0x100Fu); o.Write((uint)h); o.Write((uint)w); o.Write((uint)(w * 4));
+                o.Write(0u); o.Write(0u);
+                for (int i = 0; i < 11; i++) o.Write(0u);
+                o.Write(32u); o.Write(0x41u); o.Write(0u); o.Write(32u);
+                o.Write(0x00FF0000u); o.Write(0x0000FF00u); o.Write(0x000000FFu); o.Write(0xFF000000u);
+                o.Write(0x1000u); o.Write(0u); o.Write(0u); o.Write(0u); o.Write(0u);
+                o.Write(raw);
+            }
+            Log($"{Path.GetFileName(dest)}: wrote uncompressed");
+            return null;
         }
-        else
+
         {
+            int w = BitConverter.ToInt32(orig, 36), h = BitConverter.ToInt32(orig, 40);
+            if (w <= 0 || h <= 0 || w > 4096 || h > 4096) { w = 1024; h = 1024; }
+            var px = LoadBgra(image, w, h);
+            using var o = new BinaryWriter(File.Create(dest));
             o.Write(new byte[] { 0xAB, 0x4B, 0x54, 0x58, 0x20, 0x31, 0x31, 0xBB, 0x0D, 0x0A, 0x1A, 0x0A });
             o.Write(0x04030201u); o.Write(0x1401u); o.Write(1u); o.Write(0x1908u); o.Write(0x8058u); o.Write(0x1908u);
             o.Write((uint)w); o.Write((uint)h); o.Write(0u); o.Write(0u); o.Write(1u); o.Write(1u); o.Write(0u);
             o.Write((uint)px.Length);
             for (int i = 0; i < px.Length; i += 4) { (px[i], px[i + 2]) = (px[i + 2], px[i]); }
             o.Write(px);
+            Log($"{Path.GetFileName(dest)}: wrote ktx {w}x{h}");
+            return null;
         }
-        return null;
+    }
+
+    static (byte[], int, int) Half(byte[] px, int w, int h)
+    {
+        int nw = Math.Max(1, w / 2), nh = Math.Max(1, h / 2);
+        var o = new byte[nw * nh * 4];
+        for (int y = 0; y < nh; y++)
+            for (int x = 0; x < nw; x++)
+                for (int c = 0; c < 4; c++)
+                {
+                    int x0 = Math.Min(w - 1, x * 2), x1 = Math.Min(w - 1, x * 2 + 1), y0 = Math.Min(h - 1, y * 2), y1 = Math.Min(h - 1, y * 2 + 1);
+                    int sum = px[(y0 * w + x0) * 4 + c] + px[(y0 * w + x1) * 4 + c] + px[(y1 * w + x0) * 4 + c] + px[(y1 * w + x1) * 4 + c];
+                    o[(y * nw + x) * 4 + c] = (byte)((sum + 2) / 4);
+                }
+        return (o, nw, nh);
+    }
+
+    static ushort To565(int r, int g, int b) => (ushort)(((r * 31 + 127) / 255) << 11 | ((g * 63 + 127) / 255) << 5 | ((b * 31 + 127) / 255));
+
+    static (int r, int g, int b) From565(ushort c)
+    {
+        int r = (c >> 11) & 31, g = (c >> 5) & 63, b = c & 31;
+        return ((r << 3) | (r >> 2), (g << 2) | (g >> 4), (b << 3) | (b >> 2));
+    }
+
+    static void Compress(byte[] px, int w, int h, bool dxt5, Stream o)
+    {
+        var block = new int[16 * 3];
+        for (int by = 0; by < h; by += 4)
+            for (int bx = 0; bx < w; bx += 4)
+            {
+                int minR = 255, minG = 255, minB = 255, maxR = 0, maxG = 0, maxB = 0;
+                for (int i = 0; i < 16; i++)
+                {
+                    int x = Math.Min(w - 1, bx + (i & 3)), y = Math.Min(h - 1, by + (i >> 2));
+                    int k = (y * w + x) * 4;
+                    int b = px[k], g = px[k + 1], r = px[k + 2];
+                    block[i * 3] = r; block[i * 3 + 1] = g; block[i * 3 + 2] = b;
+                    minR = Math.Min(minR, r); minG = Math.Min(minG, g); minB = Math.Min(minB, b);
+                    maxR = Math.Max(maxR, r); maxG = Math.Max(maxG, g); maxB = Math.Max(maxB, b);
+                }
+                int insR = (maxR - minR) >> 4, insG = (maxG - minG) >> 4, insB = (maxB - minB) >> 4;
+                ushort c0 = To565(Math.Min(255, maxR - insR), Math.Min(255, maxG - insG), Math.Min(255, maxB - insB));
+                ushort c1 = To565(Math.Max(0, minR + insR), Math.Max(0, minG + insG), Math.Max(0, minB + insB));
+                if (c0 < c1) (c0, c1) = (c1, c0);
+
+                var (r0, g0, b0) = From565(c0); var (r1, g1, b1) = From565(c1);
+                var pal = new (int r, int g, int b)[4];
+                pal[0] = (r0, g0, b0); pal[1] = (r1, g1, b1);
+                if (c0 > c1)
+                {
+                    pal[2] = ((2 * r0 + r1) / 3, (2 * g0 + g1) / 3, (2 * b0 + b1) / 3);
+                    pal[3] = ((r0 + 2 * r1) / 3, (g0 + 2 * g1) / 3, (b0 + 2 * b1) / 3);
+                }
+                else { pal[2] = ((r0 + r1) / 2, (g0 + g1) / 2, (b0 + b1) / 2); pal[3] = pal[2]; }
+
+                uint idx = 0;
+                for (int i = 0; i < 16; i++)
+                {
+                    int best = 0, bestD = int.MaxValue;
+                    for (int p = 0; p < 4; p++)
+                    {
+                        int dr = block[i * 3] - pal[p].r, dg = block[i * 3 + 1] - pal[p].g, db = block[i * 3 + 2] - pal[p].b;
+                        int d = dr * dr * 3 + dg * dg * 4 + db * db * 2;
+                        if (d < bestD) { bestD = d; best = p; }
+                    }
+                    idx |= (uint)best << (i * 2);
+                }
+                if (dxt5) { o.WriteByte(255); o.WriteByte(255); for (int i = 0; i < 6; i++) o.WriteByte(0); }
+                o.WriteByte((byte)c0); o.WriteByte((byte)(c0 >> 8));
+                o.WriteByte((byte)c1); o.WriteByte((byte)(c1 >> 8));
+                o.WriteByte((byte)idx); o.WriteByte((byte)(idx >> 8)); o.WriteByte((byte)(idx >> 16)); o.WriteByte((byte)(idx >> 24));
+            }
     }
 
     static byte[] LoadBgra(string path, int w, int h)
