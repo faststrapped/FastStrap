@@ -136,60 +136,87 @@ public static class Skies
         return null;
     }
 
+    static List<string> SkyFolders(string versionDir)
+    {
+        var found = new List<string>();
+        foreach (var p in SkyPaths)
+        {
+            var dir = Path.Combine(versionDir, p);
+            if (Directory.Exists(dir) && Directory.GetFiles(dir).Any(f => Path.GetFileNameWithoutExtension(f).EndsWith("_bk", StringComparison.OrdinalIgnoreCase)))
+                found.Add(dir);
+        }
+        try
+        {
+            foreach (var f in Directory.GetFiles(versionDir, "sky512_bk.*", SearchOption.AllDirectories))
+            {
+                var dir = Path.GetDirectoryName(f)!;
+                if (!found.Contains(dir, StringComparer.OrdinalIgnoreCase)) found.Add(dir);
+            }
+        }
+        catch { }
+        return found;
+    }
+
     public static string? Apply(string versionDir, string choice)
     {
         try
         {
-            var target = SkyPaths.Select(p => Path.Combine(versionDir, p))
-                .FirstOrDefault(p => Directory.Exists(p) && Directory.GetFiles(p).Any(f => Path.GetFileNameWithoutExtension(f).Contains("_bk", StringComparison.OrdinalIgnoreCase)));
-            if (target == null) return T("Couldn't find Roblox's sky files. Try again after Roblox updates.");
-            var backup = Path.Combine(Backups, Path.GetFileName(versionDir));
+            var targets = SkyFolders(versionDir);
+            var root = Path.Combine(Backups, Path.GetFileName(versionDir));
             var src = SourceDir(choice);
             bool on = src != null && Directory.Exists(src) && Directory.GetFiles(src).Length > 0;
+            if (targets.Count == 0) { CleanBackups(); return on ? T("Couldn't find Roblox's sky files. Try again after Roblox updates.") : null; }
 
-            if (Directory.Exists(backup))
+            foreach (var target in targets)
             {
-                foreach (var f in Directory.GetFiles(target)) File.Delete(f);
-                foreach (var f in Directory.GetFiles(backup)) File.Copy(f, Path.Combine(target, Path.GetFileName(f)), true);
-                if (!on) Directory.Delete(backup, true);
-            }
-            CleanBackups();
-            if (!on) return null;
+                var rel = Path.GetRelativePath(versionDir, target).Replace('\\', '_').Replace('/', '_');
+                var backup = Path.Combine(root, rel);
 
-            if (!Directory.Exists(backup))
-            {
-                Directory.CreateDirectory(backup);
-                foreach (var f in Directory.GetFiles(target)) File.Copy(f, Path.Combine(backup, Path.GetFileName(f)), true);
-            }
-
-            var texFiles = Directory.GetFiles(src!, "*.tex");
-            if (texFiles.Length > 0)
-            {
-                foreach (var f in texFiles)
+                if (Directory.Exists(backup))
                 {
-                    var dest = Path.Combine(target, Path.GetFileName(f));
-                    if (!File.Exists(dest))
-                    {
-                        var face = FaceOf(f);
-                        dest = face == null ? dest : TargetFor(target, face) ?? dest;
-                    }
-                    File.Copy(f, dest, true);
-                }
-                return null;
-            }
-
-            foreach (var face in Faces)
-            {
-                var image = ImageExt.Select(e => Path.Combine(src!, face + e)).FirstOrDefault(File.Exists);
-                var dest = TargetFor(target, face);
-                if (image == null || dest == null) continue;
-                var err = WriteLike(image, Path.Combine(backup, Path.GetFileName(dest)), dest);
-                if (err != null)
-                {
+                    foreach (var f in Directory.GetFiles(target)) File.Delete(f);
                     foreach (var f in Directory.GetFiles(backup)) File.Copy(f, Path.Combine(target, Path.GetFileName(f)), true);
-                    return err;
+                    if (!on) Directory.Delete(backup, true);
+                }
+                if (!on) continue;
+
+                if (!Directory.Exists(backup))
+                {
+                    Directory.CreateDirectory(backup);
+                    foreach (var f in Directory.GetFiles(target)) File.Copy(f, Path.Combine(backup, Path.GetFileName(f)), true);
+                }
+
+                var texFiles = Directory.GetFiles(src!, "*.tex");
+                if (texFiles.Length > 0)
+                {
+                    foreach (var f in texFiles)
+                    {
+                        var dest = Path.Combine(target, Path.GetFileName(f));
+                        if (!File.Exists(dest))
+                        {
+                            var face = FaceOf(f);
+                            dest = face == null ? dest : TargetFor(target, face) ?? dest;
+                        }
+                        File.Copy(f, dest, true);
+                    }
+                    continue;
+                }
+
+                foreach (var face in Faces)
+                {
+                    var image = ImageExt.Select(e => Path.Combine(src!, face + e)).FirstOrDefault(File.Exists);
+                    var dest = TargetFor(target, face);
+                    if (image == null || dest == null) continue;
+                    var err = WriteLike(image, Path.Combine(backup, Path.GetFileName(dest)), dest);
+                    if (err != null)
+                    {
+                        foreach (var f in Directory.GetFiles(backup)) File.Copy(f, Path.Combine(target, Path.GetFileName(f)), true);
+                        return err;
+                    }
                 }
             }
+            if (!on && Directory.Exists(root) && !Directory.EnumerateFileSystemEntries(root).Any()) Directory.Delete(root, true);
+            CleanBackups();
             return null;
         }
         catch (Exception e) { return e.Message; }
