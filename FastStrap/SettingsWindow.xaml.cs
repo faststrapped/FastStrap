@@ -163,7 +163,7 @@ public partial class SettingsWindow : Window
     {
         var box = new TextBox
         {
-            Style = (Style)FindResource("Input"), Width = 80, Height = 34, Text = _w.FpsCap > 0 ? _w.FpsCap.ToString() : "",
+            Style = (Style)FindResource("Input"), Width = 90, Height = 34, MaxLength = 4, Padding = new Thickness(8, 0, 8, 0), Text = _w.FpsCap > 0 ? _w.FpsCap.ToString() : "",
             VerticalContentAlignment = VerticalAlignment.Center, HorizontalContentAlignment = HorizontalAlignment.Center,
             ToolTip = T("Custom")
         };

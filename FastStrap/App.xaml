@@ -303,7 +303,9 @@
           <ControlTemplate TargetType="TextBox">
             <Border Background="{DynamicResource Control}" BorderBrush="{DynamicResource Stroke}" BorderThickness="1,1,1,2" CornerRadius="4"
                     Padding="{TemplateBinding Padding}">
-              <ScrollViewer x:Name="PART_ContentHost"/>
+              <ScrollViewer x:Name="PART_ContentHost" Padding="0" Margin="0" Focusable="False"
+                            HorizontalScrollBarVisibility="Hidden" VerticalScrollBarVisibility="Hidden"
+                            VerticalAlignment="{TemplateBinding VerticalContentAlignment}"/>
             </Border>
           </ControlTemplate>
         </Setter.Value>
