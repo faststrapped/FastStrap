@@ -6,6 +6,7 @@ using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
+using System.Windows.Media.Imaging;
 
 namespace FastStrap;
 
@@ -75,6 +76,7 @@ public partial class SettingsWindow : Window
         NavSeparator();
         BuildOptimization();
         BuildFilters();
+        BuildSkies();
         NavSeparator();
         BuildProfiles();
         BuildExtras();
@@ -562,6 +564,161 @@ public partial class SettingsWindow : Window
                 Toggle(() => _w.CleanOldLogs, v => _w.CleanOldLogs = v)));
     }
 
+    bool _skyWarned;
+
+    void BuildSkies()
+    {
+        var warn = new Border
+        {
+            Style = (Style)FindResource("CardBox"),
+            BorderBrush = new SolidColorBrush(Color.FromRgb(0xFF, 0x9F, 0x1A)),
+            Child = new TextBlock
+            {
+                Style = (Style)FindResource("SubText"), TextWrapping = TextWrapping.Wrap,
+                Text = T("Unlike everything else in FastStrap, skies change Roblox's own files. Roblox doesn't officially allow that. " +
+                         "Other launchers have offered this for years without known bans, but there's no guarantee. Picking Roblox default puts the original sky back.")
+            }
+        };
+
+        var gallery = new WrapPanel { Margin = new Thickness(0, 4, 0, 0) };
+        var tiles = new List<(string choice, Border border)>();
+
+        void Mark()
+        {
+            foreach (var (choice, border) in tiles)
+            {
+                bool on = choice == _w.SkyChoice;
+                border.BorderThickness = new Thickness(on ? 2 : 1);
+                border.SetResourceReference(Border.BorderBrushProperty, on ? "Accent" : "CardLine");
+            }
+        }
+
+        void Pick(string choice)
+        {
+            if (choice != "" && _orig.SkyChoice == "" && !_skyWarned)
+            {
+                var ok = MessageBox.Show(this,
+                    T("Custom skies change Roblox's own files. Roblox doesn't officially allow this, so use it at your own risk. Continue?"),
+                    "FastStrap", MessageBoxButton.YesNo, MessageBoxImage.Warning) == MessageBoxResult.Yes;
+                if (!ok) return;
+                _skyWarned = true;
+            }
+            _w.SkyChoice = choice;
+            Mark();
+        }
+
+        Border Tile(string choice, string label, ImageSource? image, UIElement? placeholder, Action? remove)
+        {
+            var picture = new Border { Height = 96, CornerRadius = new CornerRadius(4, 4, 0, 0), ClipToBounds = true };
+            picture.SetResourceReference(Border.BackgroundProperty, "Control");
+            if (image != null) picture.Child = new Image { Source = image, Stretch = Stretch.UniformToFill };
+            else if (placeholder != null) picture.Child = placeholder;
+            var name = new TextBlock { Text = label, Margin = new Thickness(10, 7, 10, 8), TextTrimming = TextTrimming.CharacterEllipsis, FontSize = 13 };
+            var stack = new StackPanel();
+            stack.Children.Add(picture); stack.Children.Add(name);
+            var b = new Border { Width = 170, Margin = new Thickness(0, 0, 10, 10), CornerRadius = new CornerRadius(5), Child = stack, Cursor = System.Windows.Input.Cursors.Hand };
+            b.SetResourceReference(Border.BackgroundProperty, "Card");
+            b.MouseEnter += (_, _) => b.SetResourceReference(Border.BackgroundProperty, "CardHover");
+            b.MouseLeave += (_, _) => b.SetResourceReference(Border.BackgroundProperty, "Card");
+            b.MouseLeftButtonUp += (_, _) => Pick(choice);
+            if (remove != null)
+            {
+                var menu = new ContextMenu();
+                var del = new MenuItem { Header = T("Remove") };
+                del.Click += (_, _) => remove();
+                menu.Items.Add(del);
+                b.ContextMenu = menu;
+            }
+            tiles.Add((choice, b));
+            return b;
+        }
+
+        TextBlock Glyph(string g) => new()
+        {
+            Text = g, FontFamily = new FontFamily("Segoe MDL2 Assets"), FontSize = 28, Opacity = 0.7,
+            HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center
+        };
+
+        ImageSource? Web(Uri uri)
+        {
+            try
+            {
+                var bmp = new BitmapImage();
+                bmp.BeginInit(); bmp.UriSource = uri; bmp.DecodePixelWidth = 340; bmp.CacheOption = BitmapCacheOption.OnLoad; bmp.EndInit();
+                return bmp;
+            }
+            catch { return null; }
+        }
+
+        ImageSource? Local(string? path)
+        {
+            if (path == null) return null;
+            try
+            {
+                var bmp = new BitmapImage();
+                bmp.BeginInit(); bmp.UriSource = new Uri(path); bmp.DecodePixelWidth = 340; bmp.CacheOption = BitmapCacheOption.OnLoad; bmp.EndInit();
+                return bmp;
+            }
+            catch { return null; }
+        }
+
+        void Fill()
+        {
+            gallery.Children.Clear(); tiles.Clear();
+            gallery.Children.Add(Tile("", T("Roblox default"), null, Glyph("\uE753"), null));
+            foreach (var sky in Skies.BuiltIn)
+                gallery.Children.Add(Tile("fs:" + sky.Id, T(sky.Name), Web(Skies.ThumbUri(sky.Id)), null, null));
+            foreach (var mine in Skies.Mine())
+            {
+                string n = mine;
+                gallery.Children.Add(Tile("my:" + n, n, Local(Skies.MinePreview(n)), Glyph("\uE91B"), () =>
+                {
+                    if (_w.SkyChoice == "my:" + n) _w.SkyChoice = "";
+                    Skies.Delete(n);
+                    Fill();
+                }));
+            }
+            var add = new Border { Width = 170, Height = 128, Margin = new Thickness(0, 0, 10, 10), CornerRadius = new CornerRadius(5), BorderThickness = new Thickness(1), Cursor = System.Windows.Input.Cursors.Hand };
+            add.SetResourceReference(Border.BorderBrushProperty, "Stroke");
+            var addText = new StackPanel { HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
+            addText.Children.Add(Glyph("\uE710"));
+            addText.Children.Add(new TextBlock { Text = T("Import sky"), Margin = new Thickness(0, 6, 0, 0), HorizontalAlignment = HorizontalAlignment.Center, FontSize = 13 });
+            add.Child = addText;
+            add.MouseLeftButtonUp += (_, _) =>
+            {
+                var dlg = new Microsoft.Win32.OpenFolderDialog { Title = T("Choose a folder with sky files") };
+                if (dlg.ShowDialog(this) != true) return;
+                var (name, err) = Skies.Import(dlg.FolderName);
+                if (err != null) { StatusText.Text = err; return; }
+                Fill();
+                Pick("my:" + name);
+                StatusText.Text = F("Imported {0}.", name!);
+            };
+            gallery.Children.Add(add);
+            Mark();
+        }
+        Fill();
+
+        var card = new Border { Style = (Style)FindResource("CardBox"), Tag = "row|" + (T("Skies") + " " + T("Custom sky") + " " + T("Import sky")).ToLowerInvariant() };
+        var inner = new StackPanel();
+        inner.Children.Add(new TextBlock { Text = T("Pick a sky"), FontSize = 15, FontWeight = FontWeights.SemiBold });
+        inner.Children.Add(new TextBlock
+        {
+            Text = T("Changes the next time Roblox starts. Only shows in games that use Roblox's default sky. Right-click your own skies to remove them."),
+            Style = (Style)FindResource("SubText"), TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 2, 0, 12)
+        });
+        inner.Children.Add(gallery);
+        card.Child = inner;
+
+        var help = new TextBlock
+        {
+            Style = (Style)FindResource("SubText"), TextWrapping = TextWrapping.Wrap, Margin = new Thickness(4, 6, 0, 0),
+            Text = T("To import your own sky, pick a folder with 6 pictures named back, down, front, left, right and up (PNG or JPG), or a folder of Roblox sky files (.tex) from a sky pack.")
+        };
+
+        AddPage("Skies", "\uE753", "Skies", "Change the sky you see in Roblox.", true, warn, card, help);
+    }
+
     void BuildDeployment()
     {
         var register = new Button { Content = T("Register"), Style = (Style)FindResource("Btn") };
@@ -766,6 +923,7 @@ public partial class SettingsWindow : Window
         label.Children.Add(new TextBlock { FontFamily = new FontFamily("Segoe MDL2 Assets"), Text = glyph, Width = 30, VerticalAlignment = VerticalAlignment.Center });
         label.Children.Add(new TextBlock { Text = T(title), VerticalAlignment = VerticalAlignment.Center });
         if (beta) label.Children.Add(BetaTag(10));
+        if (name == "Skies") label.Children.Add(RiskBadge(15));
         var rb = new RadioButton { GroupName = "nav", Style = (Style)FindResource("Nav"), Content = label };
         rb.Checked += (_, _) => { _current = name; if (SearchBox.Text.Length > 0) SearchBox.Text = ""; else ShowPage(name); };
         NavPanel.Children.Add(rb);

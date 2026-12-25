@@ -1,0 +1,64 @@
+{
+ "skies": [
+  {
+   "id": "sunset-glow",
+   "name": "Sunset Glow"
+  },
+  {
+   "id": "midnight-stars",
+   "name": "Midnight Stars"
+  },
+  {
+   "id": "aurora",
+   "name": "Aurora"
+  },
+  {
+   "id": "cotton-candy",
+   "name": "Cotton Candy"
+  },
+  {
+   "id": "deep-space",
+   "name": "Deep Space"
+  },
+  {
+   "id": "clear-day",
+   "name": "Clear Day"
+  },
+  {
+   "id": "golden-hour",
+   "name": "Golden Hour"
+  },
+  {
+   "id": "storm",
+   "name": "Storm"
+  },
+  {
+   "id": "blood-moon",
+   "name": "Blood Moon"
+  },
+  {
+   "id": "ocean-dusk",
+   "name": "Ocean Dusk"
+  },
+  {
+   "id": "synthwave",
+   "name": "Synthwave"
+  },
+  {
+   "id": "arctic",
+   "name": "Arctic"
+  },
+  {
+   "id": "galaxy",
+   "name": "Galaxy"
+  },
+  {
+   "id": "lavender",
+   "name": "Lavender"
+  },
+  {
+   "id": "toxic",
+   "name": "Toxic"
+  }
+ ]
+}

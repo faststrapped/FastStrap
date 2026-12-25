@@ -187,6 +187,12 @@ public partial class LaunchWindow : Window
                 SetBar(100);
 
                 var exe = Path.Combine(dir, "RobloxPlayerBeta.exe");
+                if (_s.SkyChoice != "" || Directory.Exists(Path.Combine(Bootstrapper.Root, "SkyOriginal")))
+                {
+                    await Skies.PrepareAsync(_s.SkyChoice);
+                    var choice = _s.SkyChoice;
+                    await Task.Run(() => Skies.Apply(dir, choice));
+                }
                 Optimizer.BeforeLaunch(_s, exe);
                 var psi = new ProcessStartInfo(exe) { WorkingDirectory = dir, UseShellExecute = false };
                 if (_uri != null) psi.ArgumentList.Add(_uri);
