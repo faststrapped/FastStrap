@@ -36,6 +36,7 @@ public partial class App : Application
             new LanguageWindow(settings).ShowDialog();
 
         Shortcuts.EnsureOnFirstRun(settings);
+        if (settings.CleanOldLogs) _ = History.CleanOldLogsAsync();
 
         Window w = uri != null || launch ? new LaunchWindow(settings, uri, standalone: true) : new HomeWindow(settings);
         MainWindow = w;
@@ -47,7 +48,7 @@ public partial class App : Application
 
     public static async void Quit()
     {
-        try { await Task.WhenAll(Optimizer.Session, Filters.Session, GameWatcher.Session, AfkWarning.Session); } catch { }
+        try { await Task.WhenAll(Optimizer.Session, Filters.Session, GameWatcher.Session, AfkWarning.Session, PlayHelpers.Session); } catch { }
         Tray.Hide();
         Current.Shutdown();
     }

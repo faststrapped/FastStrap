@@ -28,6 +28,9 @@ public class Settings
     public bool LanguageChosen { get; set; } = false;
     public bool ShowRecentGames { get; set; } = true;
     public bool AfkWarning { get; set; } = false;
+    public bool MuteWhenTabbedOut { get; set; } = false;
+    public bool KeepAwake { get; set; } = false;
+    public bool CleanOldLogs { get; set; } = false;
     public bool ShortcutsCreated { get; set; } = false;
     public bool Amoled { get; set; } = false;
     public string ThemeMode { get; set; } = "";

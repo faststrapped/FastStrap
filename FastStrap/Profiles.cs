@@ -11,7 +11,7 @@ public static class Profiles
 {
     static readonly HashSet<string> NotInProfile = new()
     {
-        nameof(Settings.Accent), nameof(Settings.Amoled), nameof(Settings.Language), nameof(Settings.LanguageChosen), nameof(Settings.ShowRecentGames), nameof(Settings.AfkWarning), nameof(Settings.ShortcutsCreated), nameof(Settings.ThemeMode),
+        nameof(Settings.Accent), nameof(Settings.Amoled), nameof(Settings.Language), nameof(Settings.LanguageChosen), nameof(Settings.ShowRecentGames), nameof(Settings.AfkWarning), nameof(Settings.MuteWhenTabbedOut), nameof(Settings.KeepAwake), nameof(Settings.CleanOldLogs), nameof(Settings.ShortcutsCreated), nameof(Settings.ThemeMode),
         nameof(Settings.BackgroundImage), nameof(Settings.BackgroundDim),
         nameof(Settings.CloseAfterLaunch), nameof(Settings.AutoUpdate),
         nameof(Settings.ActiveProfile), nameof(Settings.DiscordPresence),

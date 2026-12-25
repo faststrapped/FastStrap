@@ -546,8 +546,18 @@ public partial class SettingsWindow : Window
     void BuildExtras()
     {
         AddPage("Extras", "\uE734", "Extras", "Handy extras. Everything here is off until you turn it on.",
-            Row("AFK warning", "Warns you with a sound and a pop-up before Roblox kicks you for being idle (about 20 minutes). FastStrap only watches how long you've been away; it never presses keys for you.",
-                Toggle(() => _w.AfkWarning, v => _w.AfkWarning = v)));
+            Section("While playing"),
+            Row("AFK Notice", "Plays a sound and shows a pop-up reminding you to move your mouse or press a key before Roblox kicks you for being idle (about 20 minutes). FastStrap only watches how long you've been away; it never presses keys for you.",
+                Toggle(() => _w.AfkWarning, v => _w.AfkWarning = v)),
+            Row("Mute Roblox when tabbed out", "Roblox goes quiet when you switch to another window and the sound comes back when you return. Uses Windows' own volume mixer.",
+                Toggle(() => _w.MuteWhenTabbedOut, v => _w.MuteWhenTabbedOut = v)),
+            Row("Keep PC awake while playing", "Stops Windows from going to sleep or turning off the screen while Roblox is open.",
+                Toggle(() => _w.KeepAwake, v => _w.KeepAwake = v)),
+            Section("Your games"),
+            Row("Playtime", "How long you've played each game, this week and in total. Worked out from Roblox's log files on this PC.",
+                Tool("Show", () => new PlaytimeWindow { Owner = this }.ShowDialog())),
+            Row("Clean up old Roblox logs", "Roblox keeps its log files forever. When FastStrap starts, it deletes the ones older than a week. Your playtime is saved first, so it isn't lost.",
+                Toggle(() => _w.CleanOldLogs, v => _w.CleanOldLogs = v)));
     }
 
     void BuildDeployment()
@@ -922,6 +932,7 @@ public partial class SettingsWindow : Window
             Filters.Start(_orig);
             GameWatcher.StartForRunning(_orig);
             if (_orig.AfkWarning) AfkWarning.Start(_orig); else AfkWarning.Stop();
+            PlayHelpers.Start(_orig);
             Tray.Show();
         }
 
@@ -944,7 +955,7 @@ public partial class SettingsWindow : Window
     void OfferRestartForLanguage()
     {
         Loc.Load(_orig.Language);
-        bool busy = !Optimizer.Session.IsCompleted || !Filters.Session.IsCompleted || !GameWatcher.Session.IsCompleted || !AfkWarning.Session.IsCompleted;
+        bool busy = !Optimizer.Session.IsCompleted || !Filters.Session.IsCompleted || !GameWatcher.Session.IsCompleted || !AfkWarning.Session.IsCompleted || !PlayHelpers.Session.IsCompleted;
         if (busy)
         {
             MessageBox.Show(this, T("The new language is used the next time FastStrap starts."), "FastStrap");

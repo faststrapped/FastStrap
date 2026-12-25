@@ -13,7 +13,7 @@ public static class Tray
 
     static bool AnythingRunning =>
         !Optimizer.Session.IsCompleted || !Filters.Session.IsCompleted || !GameWatcher.Session.IsCompleted
-        || !AfkWarning.Session.IsCompleted;
+        || !AfkWarning.Session.IsCompleted || !PlayHelpers.Session.IsCompleted;
 
     public static void Show()
     {
@@ -62,7 +62,8 @@ public static class Tray
             if (!Optimizer.Session.IsCompleted) what.Add(T("optimizations"));
             if (Filters.Running) what.Add(T("filter"));
             if (!GameWatcher.Session.IsCompleted) what.Add(T("game status"));
-            if (!AfkWarning.Session.IsCompleted) what.Add(T("AFK warning"));
+            if (!AfkWarning.Session.IsCompleted) what.Add(T("AFK Notice"));
+            if (!PlayHelpers.Session.IsCompleted) what.Add(T("extras"));
             var text = what.Count > 0 ? F("FastStrap: {0} on", string.Join(", ", what)) : T("FastStrap: running");
             _icon.Text = text.Length > 63 ? text[..63] : text;
         }

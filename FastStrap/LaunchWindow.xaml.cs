@@ -196,6 +196,7 @@ public partial class LaunchWindow : Window
                 Filters.Start(_s);
                 GameWatcher.Start(_s, DateTime.Now);
                 AfkWarning.Start(_s);
+                PlayHelpers.Start(_s);
                 Tray.Show();
                 await Task.Delay(1500);
                 Optimizer.ApplyToRoblox(_s);

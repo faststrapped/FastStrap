@@ -1,5 +1,6 @@
 using System;
 using System.Diagnostics;
+using System.IO;
 using System.Media;
 using System.Runtime.InteropServices;
 using System.Threading.Tasks;
@@ -62,15 +63,26 @@ public static class AfkWarning
         if (!_warned1 && idle >= FirstWarnSec)
         {
             _warned1 = true;
-            SystemSounds.Exclamation.Play();
-            Toast.Show(T("AFK warning"), T("You've been idle in Roblox for 17 minutes. Roblox disconnects idle players after about 20 minutes."));
+            Ding();
+            Toast.Show(T("AFK Notice"), T("You've been idle in Roblox for 17 minutes. Move your mouse or press a key so Roblox doesn't disconnect you."));
         }
         else if (!_warned2 && idle >= LastWarnSec)
         {
             _warned2 = true;
-            SystemSounds.Exclamation.Play();
-            Toast.Show(T("AFK warning"), T("About 1 minute left before Roblox disconnects you for being idle."));
+            Ding();
+            Toast.Show(T("AFK Notice"), T("About 1 minute left before Roblox disconnects you. Move your mouse or press a key now."));
         }
+    }
+
+    static void Ding()
+    {
+        var wav = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Windows), "Media", "Windows Notify System Generic.wav");
+        try
+        {
+            if (File.Exists(wav)) { new SoundPlayer(wav).Play(); return; }
+        }
+        catch { }
+        SystemSounds.Exclamation.Play();
     }
 
     static bool RobloxInFront(int[] robloxIds)
