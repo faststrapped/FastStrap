@@ -28,6 +28,7 @@ public partial class App : Application
         Optimizer.RecoverAfterCrash();
         Filters.RecoverAfterCrash();
         Bootstrapper.RefreshProtocolPath();
+        if (settings.HandleRobloxLinks) Bootstrapper.ClaimProtocols();
         Theme.Apply(settings);
 
         var uri = e.Args.FirstOrDefault(a => a.StartsWith("roblox", StringComparison.OrdinalIgnoreCase));
@@ -38,6 +39,7 @@ public partial class App : Application
 
         Shortcuts.EnsureOnFirstRun(settings);
         if (settings.CleanOldLogs) _ = History.CleanOldLogsAsync();
+        if (uri == null && !launch) _ = Skies.SyncAsync(settings.SkyChoice);
 
         Window w = uri != null || launch ? new LaunchWindow(settings, uri, standalone: true) : new HomeWindow(settings);
         MainWindow = w;

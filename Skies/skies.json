@@ -59,6 +59,74 @@
   {
    "id": "toxic",
    "name": "Toxic"
+  },
+  {
+   "id": "starfield",
+   "name": "Starfield"
+  },
+  {
+   "id": "deep-void",
+   "name": "Deep Void"
+  },
+  {
+   "id": "moonlit-night",
+   "name": "Moonlit Night"
+  },
+  {
+   "id": "eclipse",
+   "name": "Eclipse"
+  },
+  {
+   "id": "ringed-planet",
+   "name": "Ringed Planet"
+  },
+  {
+   "id": "two-moons",
+   "name": "Two Moons"
+  },
+  {
+   "id": "purple-nebula",
+   "name": "Purple Nebula"
+  },
+  {
+   "id": "crimson-nebula",
+   "name": "Crimson Nebula"
+  },
+  {
+   "id": "ice-nebula",
+   "name": "Ice Nebula"
+  },
+  {
+   "id": "pink-sunset",
+   "name": "Pink Sunset"
+  },
+  {
+   "id": "twilight",
+   "name": "Twilight"
+  },
+  {
+   "id": "overcast",
+   "name": "Overcast"
+  },
+  {
+   "id": "desert-haze",
+   "name": "Desert Haze"
+  },
+  {
+   "id": "hellfire",
+   "name": "Hellfire"
+  },
+  {
+   "id": "neon-night",
+   "name": "Neon Night"
+  },
+  {
+   "id": "sakura-dawn",
+   "name": "Sakura Dawn"
+  },
+  {
+   "id": "snowy-night",
+   "name": "Snowy Night"
   }
  ]
 }

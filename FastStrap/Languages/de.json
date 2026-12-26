@@ -267,7 +267,6 @@
  "Dark": "Dunkel",
  "Light": "Hell",
  "Off": "Aus",
- "Realistic": "Realistisch",
  "Cinematic": "Kinoreif",
  "Vivid": "Lebendig",
  "Warm": "Warm",
@@ -485,5 +484,8 @@
  "That zip doesn't contain a sky.": "Diese ZIP-Datei enthält keinen Himmel.",
  "Pick a 360° picture (PNG or JPG) or a sky pack (.zip).": "Wähle ein 360°-Bild (PNG oder JPG) oder ein Himmel-Paket (.zip).",
  "That picture is too small for a sky.": "Das Bild ist zu klein für einen Himmel.",
- "To add your own sky, click Import sky and pick any 360° picture (the wide 2:1 kind). FastStrap turns it into a sky by itself. Sky packs (.zip) made for other launchers work too.": "Für deinen eigenen Himmel klick auf „Himmel importieren“ und wähle ein beliebiges 360°-Bild (das breite 2:1-Format). FastStrap macht daraus automatisch einen Himmel. Himmel-Pakete (.zip) für andere Launcher funktionieren auch."
+ "To add your own sky, click Import sky and pick any 360° picture (the wide 2:1 kind). FastStrap turns it into a sky by itself. Sky packs (.zip) made for other launchers work too.": "Für deinen eigenen Himmel klick auf „Himmel importieren“ und wähle ein beliebiges 360°-Bild (das breite 2:1-Format). FastStrap macht daraus automatisch einen Himmel. Himmel-Pakete (.zip) für andere Launcher funktionieren auch.",
+ "Changes the next time Roblox starts. Shows in games that use Roblox's classic built-in sky, like plain baseplates and many obbies and hangouts. Games with their own sky keep it. Right-click your own skies to remove them.": "Gilt beim nächsten Start von Roblox. Sichtbar in Spielen mit dem klassischen eingebauten Roblox-Himmel, z. B. leeren Baseplates und vielen Obbys und Hangouts. Spiele mit eigenem Himmel behalten ihn. Rechtsklick auf deine eigenen Himmel, um sie zu entfernen.",
+ "Makes the Play button on roblox.com start the game through FastStrap, so your settings, FastFlags and sky always apply. FastStrap checks this every time it starts, in case Roblox took the links back.": "Lässt den Spielen-Button auf roblox.com das Spiel über FastStrap starten, damit deine Einstellungen, FastFlags und dein Himmel immer gelten. FastStrap prüft das bei jedem Start, falls Roblox die Links zurückgeholt hat.",
+ "Realistic": "Realistisch"
 }

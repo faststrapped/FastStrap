@@ -267,7 +267,6 @@
  "Dark": "Oscuro",
  "Light": "Claro",
  "Off": "Desactivado",
- "Realistic": "Realista",
  "Cinematic": "Cinematográfico",
  "Vivid": "Vívido",
  "Warm": "Cálido",
@@ -485,5 +484,8 @@
  "That zip doesn't contain a sky.": "Ese zip no contiene un cielo.",
  "Pick a 360° picture (PNG or JPG) or a sky pack (.zip).": "Elige una imagen 360° (PNG o JPG) o un pack de cielo (.zip).",
  "That picture is too small for a sky.": "Esa imagen es demasiado pequeña para un cielo.",
- "To add your own sky, click Import sky and pick any 360° picture (the wide 2:1 kind). FastStrap turns it into a sky by itself. Sky packs (.zip) made for other launchers work too.": "Para añadir tu propio cielo, pulsa Importar cielo y elige cualquier imagen 360° (la ancha, de proporción 2:1). FastStrap la convierte en cielo solo. También funcionan los packs de cielo (.zip) de otros launchers."
+ "To add your own sky, click Import sky and pick any 360° picture (the wide 2:1 kind). FastStrap turns it into a sky by itself. Sky packs (.zip) made for other launchers work too.": "Para añadir tu propio cielo, pulsa Importar cielo y elige cualquier imagen 360° (la ancha, de proporción 2:1). FastStrap la convierte en cielo solo. También funcionan los packs de cielo (.zip) de otros launchers.",
+ "Changes the next time Roblox starts. Shows in games that use Roblox's classic built-in sky, like plain baseplates and many obbies and hangouts. Games with their own sky keep it. Right-click your own skies to remove them.": "Se aplica la próxima vez que se inicie Roblox. Se ve en juegos que usan el cielo clásico integrado de Roblox, como baseplates vacíos y muchos obbys y hangouts. Los juegos con su propio cielo lo mantienen. Haz clic derecho en tus cielos para quitarlos.",
+ "Makes the Play button on roblox.com start the game through FastStrap, so your settings, FastFlags and sky always apply. FastStrap checks this every time it starts, in case Roblox took the links back.": "Hace que el botón Jugar de roblox.com inicie el juego con FastStrap, para que tus ajustes, FastFlags y cielo siempre se apliquen. FastStrap lo comprueba cada vez que se inicia, por si Roblox recuperó los enlaces.",
+ "Realistic": "Realista"
 }

@@ -187,6 +187,27 @@ public static class Bootstrapper
         catch { }
     }
 
+    public static bool OwnsProtocols()
+    {
+        try
+        {
+            var self = Environment.ProcessPath!;
+            foreach (var proto in new[] { "roblox-player", "roblox" })
+            {
+                using var k = Microsoft.Win32.Registry.CurrentUser.OpenSubKey($@"Software\Classes\{proto}\shell\open\command");
+                if (k?.GetValue("") is not string cur || !cur.Contains(self, StringComparison.OrdinalIgnoreCase)) return false;
+            }
+            return true;
+        }
+        catch { return false; }
+    }
+
+    public static void ClaimProtocols()
+    {
+        if (OwnsProtocols()) return;
+        try { RegisterProtocols(); } catch { }
+    }
+
     public static void RegisterProtocols()
     {
         var self = Environment.ProcessPath!;

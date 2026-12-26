@@ -22,7 +22,7 @@ public static class Skies
 
     static string Folder => Path.Combine(Bootstrapper.Root, "Skies");
     static string MineDir => Path.Combine(Folder, "mine");
-    const string SkyVersion = "3";
+    const string SkyVersion = "4";
     static string BuiltInDir(string id) => Path.Combine(Folder, "faststrap-v" + SkyVersion, id);
     static string Backups => Path.Combine(Bootstrapper.Root, "SkyOriginal");
 
@@ -33,6 +33,12 @@ public static class Skies
         new("golden-hour", "Golden Hour"), new("storm", "Storm"), new("blood-moon", "Blood Moon"),
         new("ocean-dusk", "Ocean Dusk"), new("synthwave", "Synthwave"), new("arctic", "Arctic"),
         new("galaxy", "Galaxy"), new("lavender", "Lavender"), new("toxic", "Toxic"),
+        new("starfield", "Starfield"), new("deep-void", "Deep Void"), new("moonlit-night", "Moonlit Night"),
+        new("eclipse", "Eclipse"), new("ringed-planet", "Ringed Planet"), new("two-moons", "Two Moons"),
+        new("purple-nebula", "Purple Nebula"), new("crimson-nebula", "Crimson Nebula"), new("ice-nebula", "Ice Nebula"),
+        new("pink-sunset", "Pink Sunset"), new("twilight", "Twilight"), new("overcast", "Overcast"),
+        new("desert-haze", "Desert Haze"), new("hellfire", "Hellfire"), new("neon-night", "Neon Night"),
+        new("sakura-dawn", "Sakura Dawn"), new("snowy-night", "Snowy Night"),
     };
 
     public static async Task<List<Sky>> ExtraOnlineAsync()
@@ -218,6 +224,33 @@ public static class Skies
         try { Directory.Delete(Path.Combine(MineDir, name), true); } catch { }
     }
 
+    static readonly System.Threading.SemaphoreSlim Gate = new(1, 1);
+
+    public static async Task<string?> SyncAsync(string choice)
+    {
+        await Gate.WaitAsync();
+        try { return await SyncCore(choice); }
+        finally { Gate.Release(); }
+    }
+
+    static async Task<string?> SyncCore(string choice)
+    {
+        if (System.Diagnostics.Process.GetProcessesByName("RobloxPlayerBeta").Length > 0) return null;
+        if (choice == "" && !HasBackups) return null;
+        var err = await PrepareAsync(choice);
+        if (err != null) return err;
+        var done = new TaskCompletionSource<string?>();
+        var worker = new System.Threading.Thread(() =>
+        {
+            try { done.SetResult(ApplyEverywhere(choice)); }
+            catch (Exception e) { done.SetResult(e.Message); }
+        });
+        worker.SetApartmentState(System.Threading.ApartmentState.STA);
+        worker.IsBackground = true;
+        worker.Start();
+        return await done.Task;
+    }
+
     public static async Task<string?> PrepareAsync(string choice)
     {
         if (!choice.StartsWith("fs:")) return null;
@@ -248,6 +281,14 @@ public static class Skies
         return null;
     }
 
+    static void Restore(string backup, string target)
+    {
+        var originals = Directory.GetFiles(backup).Select(Path.GetFileName).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        foreach (var f in Directory.GetFiles(backup)) File.Copy(f, Path.Combine(target, Path.GetFileName(f)), true);
+        foreach (var f in Directory.GetFiles(target))
+            if (!originals.Contains(Path.GetFileName(f))) try { File.Delete(f); } catch { }
+    }
+
     static List<string> SkyFolders(string versionDir)
     {
         var found = new List<string>();
@@ -269,13 +310,61 @@ public static class Skies
         return found;
     }
 
+    static string BackupKey(string versionDir)
+    {
+        var name = Path.GetFileName(versionDir);
+        return versionDir.StartsWith(Bootstrapper.VersionsDir, StringComparison.OrdinalIgnoreCase) ? name : "roblox-" + name;
+    }
+
+    static IEnumerable<string> RobloxInstalls()
+    {
+        var roots = new List<string> { Bootstrapper.VersionsDir };
+        var local = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
+        roots.Add(Path.Combine(local, "Roblox", "Versions"));
+        foreach (var pf in new[] { Environment.SpecialFolder.ProgramFilesX86, Environment.SpecialFolder.ProgramFiles })
+        {
+            var p = Environment.GetFolderPath(pf);
+            if (p.Length > 0) roots.Add(Path.Combine(p, "Roblox", "Versions"));
+        }
+        foreach (var root in roots.Distinct(StringComparer.OrdinalIgnoreCase))
+        {
+            if (!Directory.Exists(root)) continue;
+            string[] dirs;
+            try { dirs = Directory.GetDirectories(root); } catch { continue; }
+            foreach (var d in dirs)
+                if (File.Exists(Path.Combine(d, "RobloxPlayerBeta.exe"))) yield return d;
+        }
+    }
+
+    public static bool HasBackups => Directory.Exists(Backups) && Directory.EnumerateDirectories(Backups).Any();
+
+    public static string? ApplyEverywhere(string choice)
+    {
+        string? firstError = null;
+        int done = 0;
+        foreach (var dir in RobloxInstalls())
+        {
+            string? err = null;
+            for (int attempt = 0; attempt < 4; attempt++)
+            {
+                err = Apply(dir, choice);
+                if (err == null) break;
+                System.Threading.Thread.Sleep(400);
+            }
+            if (err == null) done++;
+            else { Log($"{dir}: {err}"); firstError ??= err; }
+        }
+        Log($"applied to {done} Roblox install(s)");
+        return done > 0 ? null : firstError;
+    }
+
     public static string? Apply(string versionDir, string choice)
     {
         try
         {
             var targets = SkyFolders(versionDir);
             Log($"apply '{choice}' to {Path.GetFileName(versionDir)}: {targets.Count} sky folder(s): {string.Join(", ", targets.Select(t => Path.GetRelativePath(versionDir, t)))}");
-            var root = Path.Combine(Backups, Path.GetFileName(versionDir));
+            var root = Path.Combine(Backups, BackupKey(versionDir));
             var src = SourceDir(choice);
             bool on = src != null && Directory.Exists(src) && Directory.GetFiles(src).Length > 0;
             if (targets.Count == 0) { CleanBackups(); return on ? T("Couldn't find Roblox's sky files. Try again after Roblox updates.") : null; }
@@ -287,8 +376,7 @@ public static class Skies
 
                 if (Directory.Exists(backup))
                 {
-                    foreach (var f in Directory.GetFiles(target)) File.Delete(f);
-                    foreach (var f in Directory.GetFiles(backup)) File.Copy(f, Path.Combine(target, Path.GetFileName(f)), true);
+                    Restore(backup, target);
                     if (!on) Directory.Delete(backup, true);
                 }
                 if (!on) continue;
@@ -321,11 +409,7 @@ public static class Skies
                     var dest = TargetFor(target, face);
                     if (image == null || dest == null) continue;
                     var err = WriteLike(image, Path.Combine(backup, Path.GetFileName(dest)), dest);
-                    if (err != null)
-                    {
-                        foreach (var f in Directory.GetFiles(backup)) File.Copy(f, Path.Combine(target, Path.GetFileName(f)), true);
-                        return err;
-                    }
+                    if (err != null) { Restore(backup, target); return err; }
                 }
             }
             if (!on && Directory.Exists(root) && !Directory.EnumerateFileSystemEntries(root).Any()) Directory.Delete(root, true);
@@ -347,8 +431,9 @@ public static class Skies
     static void CleanBackups()
     {
         if (!Directory.Exists(Backups)) return;
+        var live = RobloxInstalls().Select(BackupKey).ToHashSet(StringComparer.OrdinalIgnoreCase);
         foreach (var old in Directory.GetDirectories(Backups))
-            if (!Directory.Exists(Path.Combine(Bootstrapper.VersionsDir, Path.GetFileName(old))))
+            if (!live.Contains(Path.GetFileName(old)))
                 try { Directory.Delete(old, true); } catch { }
     }
 

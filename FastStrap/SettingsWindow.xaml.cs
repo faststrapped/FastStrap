@@ -712,7 +712,7 @@ public partial class SettingsWindow : Window
         inner.Children.Add(new TextBlock { Text = T("Pick a sky"), FontSize = 15, FontWeight = FontWeights.SemiBold });
         inner.Children.Add(new TextBlock
         {
-            Text = T("Changes the next time Roblox starts. Only shows in games that use Roblox's default sky. Right-click your own skies to remove them."),
+            Text = T("Changes the next time Roblox starts. Shows in games that use Roblox's classic built-in sky, like plain baseplates and many obbies and hangouts. Games with their own sky keep it. Right-click your own skies to remove them."),
             Style = (Style)FindResource("SubText"), TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 2, 0, 12)
         });
         inner.Children.Add(gallery);
@@ -729,15 +729,9 @@ public partial class SettingsWindow : Window
 
     void BuildDeployment()
     {
-        var register = new Button { Content = T("Register"), Style = (Style)FindResource("Btn") };
-        register.Click += (_, _) =>
-        {
-            Bootstrapper.RegisterProtocols();
-            MessageBox.Show(T("Done. Roblox links now open through FastStrap."), "FastStrap");
-        };
-
         AddToPage("General", Section("Roblox installation"),
-            Row("Open Roblox links with FastStrap", "Makes the Play button on roblox.com start the game through FastStrap.", register));
+            Row("Open Roblox links with FastStrap", "Makes the Play button on roblox.com start the game through FastStrap, so your settings, FastFlags and sky always apply. FastStrap checks this every time it starts, in case Roblox took the links back.",
+                Toggle(() => _w.HandleRobloxLinks, v => _w.HandleRobloxLinks = v)));
     }
 
     void BuildAppearance()
@@ -1249,6 +1243,8 @@ public partial class SettingsWindow : Window
         if (_gameMode != Optimizer.GameMode) Optimizer.GameMode = _gameMode;
         if (_noRecording != Optimizer.GameRecordingOff) Optimizer.GameRecordingOff = _noRecording;
         Optimizer.ApplyToRoblox(_orig);
+        if (_orig.HandleRobloxLinks) Bootstrapper.ClaimProtocols();
+        _ = Skies.SyncAsync(_orig.SkyChoice);
         if (RobloxRunning())
         {
             Filters.Start(_orig);

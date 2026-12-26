@@ -267,7 +267,6 @@
  "Dark": "Sombre",
  "Light": "Clair",
  "Off": "Désactivé",
- "Realistic": "Réaliste",
  "Cinematic": "Cinéma",
  "Vivid": "Vif",
  "Warm": "Chaud",
@@ -485,5 +484,8 @@
  "That zip doesn't contain a sky.": "Ce zip ne contient pas de ciel.",
  "Pick a 360° picture (PNG or JPG) or a sky pack (.zip).": "Choisissez une image 360° (PNG ou JPG) ou un pack de ciel (.zip).",
  "That picture is too small for a sky.": "Cette image est trop petite pour un ciel.",
- "To add your own sky, click Import sky and pick any 360° picture (the wide 2:1 kind). FastStrap turns it into a sky by itself. Sky packs (.zip) made for other launchers work too.": "Pour ajouter votre propre ciel, cliquez sur Importer un ciel et choisissez n'importe quelle image 360° (le format large 2:1). FastStrap la transforme en ciel tout seul. Les packs de ciel (.zip) faits pour d'autres lanceurs fonctionnent aussi."
+ "To add your own sky, click Import sky and pick any 360° picture (the wide 2:1 kind). FastStrap turns it into a sky by itself. Sky packs (.zip) made for other launchers work too.": "Pour ajouter votre propre ciel, cliquez sur Importer un ciel et choisissez n'importe quelle image 360° (le format large 2:1). FastStrap la transforme en ciel tout seul. Les packs de ciel (.zip) faits pour d'autres lanceurs fonctionnent aussi.",
+ "Changes the next time Roblox starts. Shows in games that use Roblox's classic built-in sky, like plain baseplates and many obbies and hangouts. Games with their own sky keep it. Right-click your own skies to remove them.": "S'applique au prochain démarrage de Roblox. Visible dans les jeux qui utilisent le ciel classique intégré de Roblox, comme les baseplates vides et beaucoup d'obbys et de hangouts. Les jeux avec leur propre ciel le gardent. Faites un clic droit sur vos ciels pour les retirer.",
+ "Makes the Play button on roblox.com start the game through FastStrap, so your settings, FastFlags and sky always apply. FastStrap checks this every time it starts, in case Roblox took the links back.": "Fait démarrer le jeu via FastStrap avec le bouton Jouer de roblox.com, pour que vos réglages, FastFlags et ciel s'appliquent toujours. FastStrap vérifie à chaque démarrage, au cas où Roblox aurait repris les liens.",
+ "Realistic": "Réaliste"
 }

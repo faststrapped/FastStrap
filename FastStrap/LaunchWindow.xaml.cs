@@ -187,26 +187,8 @@ public partial class LaunchWindow : Window
                 SetBar(100);
 
                 var exe = Path.Combine(dir, "RobloxPlayerBeta.exe");
-                if (_s.SkyChoice != "" || Directory.Exists(Path.Combine(Bootstrapper.Root, "SkyOriginal")))
-                {
-                    var choice = _s.SkyChoice;
-                    var skyError = await Skies.PrepareAsync(choice);
-                    if (skyError != null) choice = "";
-                    if (skyError == null)
-                    {
-                        var done = new TaskCompletionSource<string?>();
-                        var worker = new System.Threading.Thread(() =>
-                        {
-                            try { done.SetResult(Skies.Apply(dir, choice)); }
-                            catch (Exception e) { done.SetResult(e.Message); }
-                        });
-                        worker.SetApartmentState(System.Threading.ApartmentState.STA);
-                        worker.IsBackground = true;
-                        worker.Start();
-                        skyError = await done.Task;
-                    }
-                    if (skyError != null) Toast.Show(T("Custom sky"), F("The sky couldn't be applied: {0}", skyError));
-                }
+                var skyError = await Skies.SyncAsync(_s.SkyChoice);
+                if (skyError != null) Toast.Show(T("Custom sky"), F("The sky couldn't be applied: {0}", skyError));
                 Optimizer.BeforeLaunch(_s, exe);
                 var psi = new ProcessStartInfo(exe) { WorkingDirectory = dir, UseShellExecute = false };
                 if (_uri != null) psi.ArgumentList.Add(_uri);
