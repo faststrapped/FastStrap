@@ -526,5 +526,11 @@
  "Glass": "Glas",
  "Clean": "Schlicht",
  "Clean Dark": "Schlicht dunkel",
- "FastStrap": "FastStrap"
+ "FastStrap": "FastStrap",
+ "Donate": "Spenden",
+ "Support FastStrap": "FastStrap unterstützen",
+ "FastStrap is free. If you like it, a donation helps keep it going. Thank you!": "FastStrap ist kostenlos. Wenn es dir gefällt, hilft eine Spende, es am Laufen zu halten. Danke!",
+ "Donate Robux": "Robux spenden",
+ "Buy a game pass on Roblox": "Kaufe einen Gamepass auf Roblox",
+ "Donate with PayPal": "Mit PayPal spenden"
 }

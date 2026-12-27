@@ -164,7 +164,7 @@ public sealed class AboutWindow : Window
         BeginAnimation(OpacityProperty, a);
     }
 
-    static Border LinkRow(string glyph, string title, string shown, string url)
+    internal static Border LinkRow(string glyph, string title, string shown, string url)
     {
         var icon = new TextBlock
         {
@@ -210,7 +210,7 @@ public sealed class AboutWindow : Window
         return b;
     }
 
-    static ControlTemplate CloseTemplate()
+    internal static ControlTemplate CloseTemplate()
     {
         var bd = new FrameworkElementFactory(typeof(Border), "bd");
         bd.SetValue(Border.CornerRadiusProperty, new CornerRadius(8));

@@ -51,7 +51,7 @@
         <TextBlock FontSize="12">
           <Hyperlink x:Name="AboutLink" Foreground="{DynamicResource Accent}" TextDecorations="{x:Null}"><Run Text="{l:Tr 'About FastStrap'}"/></Hyperlink>
           <Run Text=" · " Foreground="{DynamicResource Sub}"/>
-          <Hyperlink x:Name="DiscordLink" Foreground="{DynamicResource Accent}" TextDecorations="{x:Null}"><Run Text="Discord"/></Hyperlink>
+          <Hyperlink x:Name="DonateLink" Foreground="{DynamicResource Accent}" TextDecorations="{x:Null}"><Run Text="{l:Tr 'Donate'}"/></Hyperlink>
         </TextBlock>
         <TextBlock FontSize="12" Foreground="{DynamicResource Sub}" Margin="0,4,0,0">
           <Run Text="© 2026 FastStrap."/> <Run Text="{l:Tr 'All rights reserved.'}"/>

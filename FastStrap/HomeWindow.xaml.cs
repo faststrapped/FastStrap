@@ -33,7 +33,7 @@ public partial class HomeWindow : Window
             if (w.LaunchRequested) StartLaunch(null);
         };
         AboutLink.Click += (_, _) => new AboutWindow { Owner = this }.Show();
-        DiscordLink.Click += (_, _) => OpenUrl("https://discord.gg/faststrap");
+        DonateLink.Click += (_, _) => new DonateWindow { Owner = this }.Show();
         ProfileBox.SelectionChanged += (_, _) => ProfileChosen();
         Closed += (_, _) => App.Quit();
 
