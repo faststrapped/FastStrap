@@ -118,6 +118,22 @@ public static class Mods
         catch (Exception e) { return e.Message; }
     }
 
+    public static string PreviewFile(string id) => Path.Combine(Folder, "sounds", id + ".wav");
+
+    public static async Task<string?> DownloadPreviewAsync(string id)
+    {
+        var path = PreviewFile(id);
+        if (File.Exists(path)) return null;
+        try
+        {
+            Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+            var bytes = await Http.GetByteArrayAsync(Online + "sounds/" + id + ".wav");
+            await File.WriteAllBytesAsync(path, bytes);
+            return null;
+        }
+        catch (Exception e) { return e.Message; }
+    }
+
     public static BitmapSource CursorImage(string id)
     {
         var dv = new DrawingVisual();

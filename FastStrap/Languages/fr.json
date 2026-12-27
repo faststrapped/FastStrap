@@ -518,8 +518,9 @@
  "Your font": "Votre police",
  "Roblox's default font": "Police par défaut de Roblox",
  "Pick a sound first.": "Choisissez d'abord un son.",
- "Windows couldn't play this sound here, but Roblox can.": "Windows n'a pas pu lire ce son ici, mais Roblox le peut.",
  "Roblox only plays .ogg sounds. Convert your sound to .ogg first (free online converters work).": "Roblox ne lit que les sons .ogg. Convertissez d'abord votre son en .ogg (les convertisseurs en ligne gratuits marchent).",
  "Pick a .ttf or .otf font file.": "Choisissez un fichier de police .ttf ou .otf.",
- "Mods couldn't be applied: {0}": "Impossible d'appliquer les mods : {0}"
+ "Mods couldn't be applied: {0}": "Impossible d'appliquer les mods : {0}",
+ "Windows can't preview .ogg files on this PC, but Roblox will still play your sound.": "Windows ne peut pas lire les fichiers .ogg sur ce PC, mais Roblox jouera quand même votre son.",
+ "Couldn't download the sound: {0}": "Impossible de télécharger le son : {0}"
 }

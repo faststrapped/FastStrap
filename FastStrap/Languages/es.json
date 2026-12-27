@@ -518,8 +518,9 @@
  "Your font": "Tu fuente",
  "Roblox's default font": "Fuente predeterminada de Roblox",
  "Pick a sound first.": "Elige primero un sonido.",
- "Windows couldn't play this sound here, but Roblox can.": "Windows no pudo reproducir este sonido aquí, pero Roblox sí puede.",
  "Roblox only plays .ogg sounds. Convert your sound to .ogg first (free online converters work).": "Roblox solo reproduce sonidos .ogg. Convierte tu sonido a .ogg primero (sirven los conversores online gratis).",
  "Pick a .ttf or .otf font file.": "Elige un archivo de fuente .ttf u .otf.",
- "Mods couldn't be applied: {0}": "No se pudieron aplicar los mods: {0}"
+ "Mods couldn't be applied: {0}": "No se pudieron aplicar los mods: {0}",
+ "Windows can't preview .ogg files on this PC, but Roblox will still play your sound.": "Windows no puede reproducir archivos .ogg en este PC, pero Roblox sí reproducirá tu sonido.",
+ "Couldn't download the sound: {0}": "No se pudo descargar el sonido: {0}"
 }

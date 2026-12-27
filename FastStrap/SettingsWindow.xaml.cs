@@ -774,19 +774,23 @@ public partial class SettingsWindow : Window
         fillingSound = true; FillSounds(); fillingSound = false;
 
         var player = new MediaPlayer();
+        player.MediaFailed += (_, _) => StatusText.Text = T("Windows can't preview .ogg files on this PC, but Roblox will still play your sound.");
         var play = Tool("Play", async () =>
         {
-            string? file = null;
             if (_w.DeathSound.StartsWith("fs:"))
             {
-                var err = await Mods.DownloadSoundAsync(_w.DeathSound[3..]);
-                if (err != null) { StatusText.Text = err; return; }
-                file = Mods.SoundFile(_w.DeathSound[3..]);
+                var id = _w.DeathSound[3..];
+                var err = await Mods.DownloadPreviewAsync(id);
+                if (err != null) { StatusText.Text = F("Couldn't download the sound: {0}", err); return; }
+                try { new System.Media.SoundPlayer(Mods.PreviewFile(id)).Play(); }
+                catch (Exception e) { StatusText.Text = e.Message; }
             }
-            else if (_w.DeathSound == "my") file = Mods.MySound;
-            if (file == null) { StatusText.Text = T("Pick a sound first."); return; }
-            try { player.Open(new Uri(file)); player.Play(); }
-            catch { StatusText.Text = T("Windows couldn't play this sound here, but Roblox can."); }
+            else if (_w.DeathSound == "my")
+            {
+                try { player.Open(new Uri(Mods.MySound)); player.Volume = 1; player.Play(); }
+                catch { StatusText.Text = T("Windows can't preview .ogg files on this PC, but Roblox will still play your sound."); }
+            }
+            else StatusText.Text = T("Pick a sound first.");
         });
         var ownSound = Tool("Choose .ogg…", () =>
         {
