@@ -8,7 +8,7 @@
 **A lightweight, feature-packed launcher for Roblox on Windows.**
 
 [![Latest release](https://badgen.net/github/release/faststrapped/FastStrap?color=3AA0FF)](https://github.com/faststrapped/FastStrap/releases/latest)
-[![Downloads](https://badgen.net/github/assets-dl/faststrapped/FastStrap?color=3AA0FF)](https://github.com/faststrapped/FastStrap/releases)
+[![Downloads](https://img.shields.io/github/downloads/faststrapped/FastStrap/total?style=flat-square&color=3AA0FF)](https://github.com/faststrapped/FastStrap/releases)
 [![License](https://img.shields.io/badge/license-All%20rights%20reserved-red?style=flat-square)](LICENSE)
 ![Windows](https://img.shields.io/badge/platform-Windows%2010%20%7C%2011-0078D6?style=flat-square)
 
