@@ -17,12 +17,13 @@ public static class Mods
 
     public static readonly Choice[] Sounds =
     {
-        new("pop", "Pop"), new("bonk", "Bonk"), new("retro", "Retro"), new("boing", "Boing"), new("zap", "Zap"),
+        new("boom", "Boom"), new("impact", "Impact"), new("shatter", "Shatter"),
+        new("game-over", "Game Over"), new("flatline", "Flatline"), new("swoosh-hit", "Swoosh Hit"),
     };
 
     public static readonly Choice[] Cursors =
     {
-        new("dot", "Dot"), new("ring", "Ring"), new("plus", "Plus"), new("arrow", "Small arrow"),
+        new("soft", "Soft"), new("tri-white", "Clean"), new("tri-black", "Clean Dark"), new("tri-blue", "FastStrap"), new("glass", "Glass"), new("midnight", "Midnight"),
     };
 
     const string Online = "https://raw.githubusercontent.com/faststrapped/FastStrap/HEAD/Mods/";
@@ -32,6 +33,7 @@ public static class Mods
         @"content\textures\Cursors\KeyboardMouse\ArrowCursor.png",
         @"content\textures\Cursors\KeyboardMouse\ArrowFarCursor.png",
     };
+    const string ShiftLockRel = @"content\textures\MouseLockedCursor.png";
     const string FontsRel = @"content\fonts";
     const string FamiliesRel = @"content\fonts\families";
 
@@ -107,11 +109,12 @@ public static class Mods
     public static async Task<string?> DownloadSoundAsync(string id)
     {
         var path = SoundFile(id);
+        if (File.Exists(path) && SoundArt.Ogg.ContainsKey(id)) File.Delete(path);
         if (File.Exists(path)) return null;
         try
         {
             Directory.CreateDirectory(Path.GetDirectoryName(path)!);
-            var bytes = await Http.GetByteArrayAsync(Online + "sounds/" + id + ".ogg");
+            var bytes = SoundArt.Ogg.TryGetValue(id, out var b64) ? Convert.FromBase64String(b64) : await Http.GetByteArrayAsync(Online + "sounds/" + id + ".ogg");
             await File.WriteAllBytesAsync(path, bytes);
             return null;
         }
@@ -123,54 +126,29 @@ public static class Mods
     public static async Task<string?> DownloadPreviewAsync(string id)
     {
         var path = PreviewFile(id);
+        if (File.Exists(path) && SoundArt.Wav.ContainsKey(id)) File.Delete(path);
         if (File.Exists(path)) return null;
         try
         {
             Directory.CreateDirectory(Path.GetDirectoryName(path)!);
-            var bytes = await Http.GetByteArrayAsync(Online + "sounds/" + id + ".wav");
+            var bytes = SoundArt.Wav.TryGetValue(id, out var b64) ? Convert.FromBase64String(b64) : await Http.GetByteArrayAsync(Online + "sounds/" + id + ".wav");
             await File.WriteAllBytesAsync(path, bytes);
             return null;
         }
         catch (Exception e) { return e.Message; }
     }
 
-    public static BitmapSource CursorImage(string id)
+    public static byte[]? CursorPng(string id) =>
+        CursorArt.Png.TryGetValue(id, out var b64) ? Convert.FromBase64String(b64) : null;
+
+    public static BitmapSource? CursorImage(string id)
     {
-        var dv = new DrawingVisual();
-        using (var dc = dv.RenderOpen()) DrawCursor(dc, id);
-        var bmp = new RenderTargetBitmap(64, 64, 96, 96, PixelFormats.Pbgra32);
-        bmp.Render(dv);
+        var bytes = CursorPng(id);
+        if (bytes == null) return null;
+        var bmp = new BitmapImage();
+        bmp.BeginInit(); bmp.StreamSource = new MemoryStream(bytes); bmp.CacheOption = BitmapCacheOption.OnLoad; bmp.EndInit();
         bmp.Freeze();
         return bmp;
-    }
-
-    static void DrawCursor(DrawingContext dc, string id)
-    {
-        var black = new Pen(Brushes.Black, 4.5) { StartLineCap = PenLineCap.Round, EndLineCap = PenLineCap.Round };
-        var white = new Pen(Brushes.White, 2.5) { StartLineCap = PenLineCap.Round, EndLineCap = PenLineCap.Round };
-        var c = new Point(32, 32);
-        switch (id)
-        {
-            case "dot":
-                dc.DrawEllipse(Brushes.White, new Pen(Brushes.Black, 1.5), c, 5, 5);
-                break;
-            case "ring":
-                dc.DrawEllipse(null, black, c, 9, 9);
-                dc.DrawEllipse(null, white, c, 9, 9);
-                dc.DrawEllipse(Brushes.White, null, c, 1.5, 1.5);
-                break;
-            case "plus":
-                foreach (var pen in new[] { black, white })
-                {
-                    dc.DrawLine(pen, new Point(32, 23), new Point(32, 41));
-                    dc.DrawLine(pen, new Point(23, 32), new Point(41, 32));
-                }
-                break;
-            default:
-                var geo = Geometry.Parse("M 32,32 L 32,50 L 36.5,45.5 L 40,53 L 43,51.6 L 39.6,44.4 L 46,44.4 Z");
-                dc.DrawGeometry(Brushes.White, new Pen(Brushes.Black, 1.6) { LineJoin = PenLineJoin.Round }, geo);
-                break;
-        }
     }
 
     static void Save(Visual v, string path)
@@ -264,9 +242,13 @@ public static class Mods
             else if (death == "my" && File.Exists(MySound)) want[DeathRel] = File.ReadAllBytes(MySound);
 
             byte[]? cursorPng = null;
-            if (cursor.StartsWith("fs:")) cursorPng = Png(CursorImage(cursor[3..]));
+            if (cursor.StartsWith("fs:")) cursorPng = CursorPng(cursor[3..]);
             else if (cursor == "my" && File.Exists(MyCursor)) cursorPng = File.ReadAllBytes(MyCursor);
-            if (cursorPng != null) foreach (var rel in CursorRels) want[rel] = cursorPng;
+            if (cursorPng != null)
+            {
+                foreach (var rel in CursorRels) want[rel] = cursorPng;
+                if (File.Exists(Path.Combine(versionDir, ShiftLockRel)) || manifest.ContainsKey(ShiftLockRel)) want[ShiftLockRel] = cursorPng;
+            }
 
             var fontFile = font ? MyFont : null;
             if (fontFile != null && Directory.Exists(Path.Combine(versionDir, FamiliesRel)))

@@ -822,7 +822,7 @@ public partial class SettingsWindow : Window
             void Add(string id, string label, ImageSource? img)
             {
                 var pic = new Border { Height = 64, Background = new SolidColorBrush(Color.FromRgb(0x5A, 0x7F, 0xA8)), CornerRadius = new CornerRadius(4, 4, 0, 0) };
-                if (img != null) pic.Child = new Image { Source = img, Width = 64, Height = 64 };
+                if (img != null) { pic.ClipToBounds = true; pic.Child = new Image { Source = img, Width = 64, Height = 64, RenderTransform = new TranslateTransform(-8, -12) }; }
                 else pic.Child = new TextBlock { Text = T("Default"), Foreground = Brushes.White, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center, FontSize = 12 };
                 var stack = new StackPanel();
                 stack.Children.Add(pic);
@@ -895,7 +895,7 @@ public partial class SettingsWindow : Window
         AddPage("Mods", "\uE74C", "Mods", "Change Roblox's death sound, mouse cursor and font.", true,
             warn,
             Card("Death sound", "The sound when your character dies. Pick one of ours or use your own .ogg file.", soundRow),
-            Card("Mouse cursor", "The cursor you see in Roblox. Pick one of ours or use your own picture.", cursorTiles, cursorExtra),
+            Card("Mouse cursor", "The cursor you see in Roblox, also used in shift lock. Pick one of ours or use your own picture.", cursorTiles, cursorExtra),
             Card("Font", "Use your own font for Roblox's menus and in-game text that uses Roblox's built-in fonts.", fontRow),
             new TextBlock
             {
