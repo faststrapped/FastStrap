@@ -27,7 +27,11 @@ public static class Mods
     };
 
     const string Online = "https://raw.githubusercontent.com/faststrapped/FastStrap/HEAD/Mods/";
-    const string DeathRel = @"content\sounds\ouch.ogg";
+    static readonly string[] DeathRels =
+    {
+        @"content\sounds\oof.ogg",
+        @"content\sounds\ouch.ogg",
+    };
     static readonly string[] CursorRels =
     {
         @"content\textures\Cursors\KeyboardMouse\ArrowCursor.png",
@@ -238,8 +242,15 @@ public static class Mods
 
             var want = new Dictionary<string, byte[]>(StringComparer.OrdinalIgnoreCase);
 
-            if (death.StartsWith("fs:") && File.Exists(SoundFile(death[3..]))) want[DeathRel] = File.ReadAllBytes(SoundFile(death[3..]));
-            else if (death == "my" && File.Exists(MySound)) want[DeathRel] = File.ReadAllBytes(MySound);
+            byte[]? deathOgg = null;
+            if (death.StartsWith("fs:") && File.Exists(SoundFile(death[3..]))) deathOgg = File.ReadAllBytes(SoundFile(death[3..]));
+            else if (death == "my" && File.Exists(MySound)) deathOgg = File.ReadAllBytes(MySound);
+            if (deathOgg != null)
+            {
+                var found = DeathRels.Where(r => File.Exists(Path.Combine(versionDir, r)) || manifest.ContainsKey(r)).ToList();
+                if (found.Count == 0) found.AddRange(DeathRels);
+                foreach (var rel in found) want[rel] = deathOgg;
+            }
 
             byte[]? cursorPng = null;
             if (cursor.StartsWith("fs:")) cursorPng = CursorPng(cursor[3..]);
