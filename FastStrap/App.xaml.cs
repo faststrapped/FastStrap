@@ -34,6 +34,12 @@ public partial class App : Application
         var uri = e.Args.FirstOrDefault(a => a.StartsWith("roblox", StringComparison.OrdinalIgnoreCase));
         bool launch = e.Args.Contains("--launch");
 
+        if (uri == null && !launch && !TakeSingleInstance(e.Args.Contains("--updated")))
+        {
+            Current.Shutdown();
+            return;
+        }
+
         if (!settings.LanguageChosen && uri == null && !launch)
             new LanguageWindow(settings).ShowDialog();
 
@@ -47,6 +53,57 @@ public partial class App : Application
 
         if (e.Args.Contains("--updated"))
             Toast.Show(T("FastStrap updated"), F("You're now on version {0}.", Updater.CurrentVersionText));
+    }
+
+    const string InstanceName = @"Local\FastStrap.Home";
+    static System.Threading.Mutex? _instance;
+    static System.Threading.EventWaitHandle? _showSignal;
+
+    static bool TakeSingleInstance(bool justUpdated)
+    {
+        _showSignal = new System.Threading.EventWaitHandle(false, System.Threading.EventResetMode.AutoReset, InstanceName + ".Show");
+        _instance = new System.Threading.Mutex(false, InstanceName);
+        bool owned;
+        try { owned = _instance.WaitOne(justUpdated ? 8000 : 0); }
+        catch (System.Threading.AbandonedMutexException) { owned = true; }
+        if (!owned)
+        {
+            _showSignal.Set();
+            return false;
+        }
+        var listener = new System.Threading.Thread(() =>
+        {
+            while (true)
+            {
+                _showSignal.WaitOne();
+                Current?.Dispatcher.BeginInvoke(BringHomeToFront);
+            }
+        }) { IsBackground = true };
+        listener.Start();
+        return true;
+    }
+
+    static void BringHomeToFront()
+    {
+        var busy = Current.Windows.OfType<LaunchWindow>().FirstOrDefault(w => w.IsVisible);
+        if (busy != null)
+        {
+            if (busy.WindowState == WindowState.Minimized) busy.WindowState = WindowState.Normal;
+            busy.Activate();
+            return;
+        }
+        var home = Current.Windows.OfType<HomeWindow>().FirstOrDefault();
+        if (home == null)
+        {
+            home = new HomeWindow(Settings.Load());
+            Current.MainWindow ??= home;
+        }
+        if (!home.IsVisible) home.Show();
+        if (home.WindowState == WindowState.Minimized) home.WindowState = WindowState.Normal;
+        home.Activate();
+        home.Topmost = true;
+        home.Topmost = false;
+        home.Focus();
     }
 
     public static async void Quit()
