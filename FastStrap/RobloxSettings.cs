@@ -8,8 +8,26 @@ namespace FastStrap;
 
 public static class RobloxSettingsFile
 {
-    public static string FilePath => Path.Combine(
-        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Roblox", "GlobalBasicSettings_13.xml");
+    static string RobloxDir => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Roblox");
+
+    public static string FilePath
+    {
+        get
+        {
+            try
+            {
+                var newest = Directory.Exists(RobloxDir)
+                    ? Directory.GetFiles(RobloxDir, "GlobalBasicSettings_*.xml")
+                        .Where(f => !Path.GetFileName(f).Contains("Studio", StringComparison.OrdinalIgnoreCase))
+                        .Select(f => (file: f, n: int.TryParse(Path.GetFileNameWithoutExtension(f).Split('_').Last(), out var v) ? v : -1))
+                        .Where(x => x.n >= 0).OrderByDescending(x => x.n).Select(x => x.file).FirstOrDefault()
+                    : null;
+                if (newest != null) return newest;
+            }
+            catch { }
+            return Path.Combine(RobloxDir, "GlobalBasicSettings_13.xml");
+        }
+    }
 
     const string Template = """
 <?xml version="1.0" encoding="utf-8"?>
