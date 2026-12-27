@@ -1,0 +1,76 @@
+name: Update badges
+
+on:
+  release:
+    types: [published, edited]
+  schedule:
+    - cron: "17 */3 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  badges:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Count downloads and draw badges
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api --paginate "repos/${{ github.repository }}/releases?per_page=100" > releases.json
+          python3 - <<'EOF'
+          import json, os
+
+          text = open("releases.json").read().replace("][", ",")
+          releases = json.loads(text)
+          total = sum(a["download_count"] for r in releases for a in r.get("assets", []))
+          latest = next((r["tag_name"] for r in releases if not r["draft"] and not r["prerelease"]), "none")
+
+          def short(n):
+              if n >= 1_000_000: return f"{n/1_000_000:.1f}M".replace(".0M", "M")
+              if n >= 10_000: return f"{n/1000:.0f}k"
+              if n >= 1000: return f"{n/1000:.1f}k".replace(".0k", "k")
+              return str(n)
+
+          def width(s):
+              wide = "mwMW@%"
+              thin = "il.,:;!|'1 "
+              return int(sum(9 if c in wide else 4 if c in thin else 7 for c in s)) + 12
+
+          def badge(label, value, color):
+              lw, vw = width(label), width(value)
+              w = lw + vw
+              return f'''<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="20" role="img" aria-label="{label}: {value}">
+            <title>{label}: {value}</title>
+            <g shape-rendering="crispEdges">
+              <rect width="{lw}" height="20" fill="#555"/>
+              <rect x="{lw}" width="{vw}" height="20" fill="{color}"/>
+            </g>
+            <g fill="#fff" text-anchor="middle" font-family="Verdana,Geneva,DejaVu Sans,sans-serif" font-size="11">
+              <text x="{lw/2}" y="14">{label}</text>
+              <text x="{lw + vw/2}" y="14">{value}</text>
+            </g>
+          </svg>
+          '''
+
+          os.makedirs(".github/badges", exist_ok=True)
+          open(".github/badges/downloads.svg", "w").write(badge("downloads", short(total), "#3AA0FF"))
+          open(".github/badges/release.svg", "w").write(badge("release", latest, "#3AA0FF"))
+          print("downloads:", total, "latest:", latest)
+          EOF
+          rm releases.json
+
+      - name: Save badges
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add .github/badges
+          if git diff --cached --quiet; then
+            echo "No change"
+          else
+            git commit -m "Update badges"
+            git push
+          fi
