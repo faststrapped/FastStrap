@@ -33,6 +33,9 @@ public class Settings
     public bool CleanOldLogs { get; set; } = false;
     public string SkyChoice { get; set; } = "";
     public bool HandleRobloxLinks { get; set; } = true;
+    public string DeathSound { get; set; } = "";
+    public string CursorStyle { get; set; } = "";
+    public bool CustomFont { get; set; } = false;
     public bool ShortcutsCreated { get; set; } = false;
     public bool Amoled { get; set; } = false;
     public string ThemeMode { get; set; } = "";

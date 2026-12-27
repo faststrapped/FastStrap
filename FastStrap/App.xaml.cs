@@ -39,7 +39,7 @@ public partial class App : Application
 
         Shortcuts.EnsureOnFirstRun(settings);
         if (settings.CleanOldLogs) _ = History.CleanOldLogsAsync();
-        if (uri == null && !launch) _ = Skies.SyncAsync(settings.SkyChoice);
+        if (uri == null && !launch) { _ = Skies.SyncAsync(settings.SkyChoice); _ = Mods.SyncAsync(settings); }
 
         Window w = uri != null || launch ? new LaunchWindow(settings, uri, standalone: true) : new HomeWindow(settings);
         MainWindow = w;

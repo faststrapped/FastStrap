@@ -310,13 +310,13 @@ public static class Skies
         return found;
     }
 
-    static string BackupKey(string versionDir)
+    internal static string BackupKey(string versionDir)
     {
         var name = Path.GetFileName(versionDir);
         return versionDir.StartsWith(Bootstrapper.VersionsDir, StringComparison.OrdinalIgnoreCase) ? name : "roblox-" + name;
     }
 
-    static IEnumerable<string> RobloxInstalls()
+    internal static IEnumerable<string> RobloxInstalls()
     {
         var roots = new List<string> { Bootstrapper.VersionsDir };
         var local = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);

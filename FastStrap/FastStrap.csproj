@@ -9,6 +9,7 @@
     <AssemblyName>FastStrap</AssemblyName>
     <!-- Raise this for every release, and tag the GitHub release v + this number (e.g. v1.3.0) -->
     <Version>1.4.4</Version>
+    <EnableCompressionInSingleFile>true</EnableCompressionInSingleFile>
     <RootNamespace>FastStrap</RootNamespace>
     <ApplicationIcon>FastStrap.ico</ApplicationIcon>
     <PublishSingleFile>true</PublishSingleFile>

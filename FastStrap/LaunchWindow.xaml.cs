@@ -189,6 +189,8 @@ public partial class LaunchWindow : Window
                 var exe = Path.Combine(dir, "RobloxPlayerBeta.exe");
                 var skyError = await Skies.SyncAsync(_s.SkyChoice);
                 if (skyError != null) Toast.Show(T("Custom sky"), F("The sky couldn't be applied: {0}", skyError));
+                var modError = await Mods.SyncAsync(_s);
+                if (modError != null) Toast.Show(T("Mods"), F("Mods couldn't be applied: {0}", modError));
                 Optimizer.BeforeLaunch(_s, exe);
                 var psi = new ProcessStartInfo(exe) { WorkingDirectory = dir, UseShellExecute = false };
                 if (_uri != null) psi.ArgumentList.Add(_uri);

@@ -77,6 +77,7 @@ public partial class SettingsWindow : Window
         BuildOptimization();
         BuildFilters();
         BuildSkies();
+        BuildMods();
         NavSeparator();
         BuildProfiles();
         BuildExtras();
@@ -727,6 +728,178 @@ public partial class SettingsWindow : Window
         AddPage("Skies", "\uE753", "Skies", "Change the sky you see in Roblox.", true, warn, card, help);
     }
 
+    bool _modWarned;
+
+    bool ModWarning()
+    {
+        if (_modWarned || Mods.AnyOn(_orig)) return true;
+        var ok = MessageBox.Show(this,
+            T("Mods change Roblox's own files. Roblox doesn't officially allow this, so use them at your own risk. Continue?"),
+            "FastStrap", MessageBoxButton.YesNo, MessageBoxImage.Warning) == MessageBoxResult.Yes;
+        if (ok) _modWarned = true;
+        return ok;
+    }
+
+    void BuildMods()
+    {
+        var warn = new Border
+        {
+            Style = (Style)FindResource("CardBox"),
+            BorderBrush = new SolidColorBrush(Color.FromRgb(0xFF, 0x9F, 0x1A)),
+            Child = new TextBlock
+            {
+                Style = (Style)FindResource("SubText"), TextWrapping = TextWrapping.Wrap,
+                Text = T("Mods change Roblox's own files, like skies do. Roblox doesn't officially allow that, so use them at your own risk. They work in almost every game, because games rarely replace these files. Switching a mod back to Roblox default puts the original file back.")
+            }
+        };
+
+        var soundBox = new ComboBox { Style = (Style)FindResource("Combo"), Width = 200 };
+        var soundIds = new List<string> { "" };
+        void FillSounds()
+        {
+            soundBox.Items.Clear(); soundIds.Clear();
+            soundBox.Items.Add(T("Roblox default")); soundIds.Add("");
+            foreach (var snd in Mods.Sounds) { soundBox.Items.Add(T(snd.Name)); soundIds.Add("fs:" + snd.Id); }
+            if (File.Exists(Mods.MySound)) { soundBox.Items.Add(T("Your own sound")); soundIds.Add("my"); }
+            soundBox.SelectedIndex = Math.Max(0, soundIds.IndexOf(_w.DeathSound));
+        }
+        bool fillingSound = false;
+        soundBox.SelectionChanged += (_, _) =>
+        {
+            if (fillingSound || soundBox.SelectedIndex < 0) return;
+            var pick = soundIds[soundBox.SelectedIndex];
+            if (pick != "" && _w.DeathSound == "" && !ModWarning()) { fillingSound = true; soundBox.SelectedIndex = 0; fillingSound = false; return; }
+            _w.DeathSound = pick;
+        };
+        fillingSound = true; FillSounds(); fillingSound = false;
+
+        var player = new MediaPlayer();
+        var play = Tool("Play", async () =>
+        {
+            string? file = null;
+            if (_w.DeathSound.StartsWith("fs:"))
+            {
+                var err = await Mods.DownloadSoundAsync(_w.DeathSound[3..]);
+                if (err != null) { StatusText.Text = err; return; }
+                file = Mods.SoundFile(_w.DeathSound[3..]);
+            }
+            else if (_w.DeathSound == "my") file = Mods.MySound;
+            if (file == null) { StatusText.Text = T("Pick a sound first."); return; }
+            try { player.Open(new Uri(file)); player.Play(); }
+            catch { StatusText.Text = T("Windows couldn't play this sound here, but Roblox can."); }
+        });
+        var ownSound = Tool("Choose .ogg…", () =>
+        {
+            var dlg = new Microsoft.Win32.OpenFileDialog { Filter = "Ogg (*.ogg)|*.ogg" };
+            if (dlg.ShowDialog(this) != true) return;
+            var err = Mods.ImportSound(dlg.FileName);
+            if (err != null) { StatusText.Text = err; return; }
+            if (_w.DeathSound == "" && !ModWarning()) { fillingSound = true; FillSounds(); fillingSound = false; return; }
+            _w.DeathSound = "my";
+            fillingSound = true; FillSounds(); fillingSound = false;
+        });
+        var soundRow = new StackPanel { Orientation = Orientation.Horizontal };
+        soundRow.Children.Add(soundBox); soundRow.Children.Add(play); soundRow.Children.Add(ownSound);
+
+        var cursorTiles = new WrapPanel { Margin = new Thickness(0, 4, 0, 0) };
+        var cursorBorders = new List<(string id, Border b)>();
+        void MarkCursor()
+        {
+            foreach (var (id, b) in cursorBorders)
+            {
+                bool on = id == _w.CursorStyle;
+                b.BorderThickness = new Thickness(on ? 2 : 1);
+                b.SetResourceReference(Border.BorderBrushProperty, on ? "Accent" : "CardLine");
+            }
+        }
+        void FillCursors()
+        {
+            cursorTiles.Children.Clear(); cursorBorders.Clear();
+            void Add(string id, string label, ImageSource? img)
+            {
+                var pic = new Border { Height = 64, Background = new SolidColorBrush(Color.FromRgb(0x5A, 0x7F, 0xA8)), CornerRadius = new CornerRadius(4, 4, 0, 0) };
+                if (img != null) pic.Child = new Image { Source = img, Width = 64, Height = 64 };
+                else pic.Child = new TextBlock { Text = T("Default"), Foreground = Brushes.White, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center, FontSize = 12 };
+                var stack = new StackPanel();
+                stack.Children.Add(pic);
+                stack.Children.Add(new TextBlock { Text = label, FontSize = 12, Margin = new Thickness(8, 5, 8, 6), TextTrimming = TextTrimming.CharacterEllipsis });
+                var b = new Border { Width = 104, Margin = new Thickness(0, 0, 8, 8), CornerRadius = new CornerRadius(5), Child = stack, Cursor = System.Windows.Input.Cursors.Hand };
+                b.SetResourceReference(Border.BackgroundProperty, "Card");
+                b.MouseLeftButtonUp += (_, _) =>
+                {
+                    if (id != "" && _w.CursorStyle == "" && !ModWarning()) return;
+                    _w.CursorStyle = id; MarkCursor();
+                };
+                cursorBorders.Add((id, b));
+                cursorTiles.Children.Add(b);
+            }
+            Add("", T("Roblox default"), null);
+            foreach (var cur in Mods.Cursors) Add("fs:" + cur.Id, T(cur.Name), Mods.CursorImage(cur.Id));
+            if (File.Exists(Mods.MyCursor))
+            {
+                try
+                {
+                    var bmp = new BitmapImage();
+                    bmp.BeginInit(); bmp.UriSource = new Uri(Mods.MyCursor); bmp.CacheOption = BitmapCacheOption.OnLoad; bmp.CreateOptions = BitmapCreateOptions.IgnoreImageCache; bmp.EndInit();
+                    Add("my", T("Your own"), bmp);
+                }
+                catch { }
+            }
+            MarkCursor();
+        }
+        FillCursors();
+        var ownCursor = Tool("Choose PNG…", () =>
+        {
+            var dlg = new Microsoft.Win32.OpenFileDialog { Filter = T("Pictures") + " (*.png;*.jpg;*.jpeg)|*.png;*.jpg;*.jpeg" };
+            if (dlg.ShowDialog(this) != true) return;
+            var err = Mods.ImportCursor(dlg.FileName);
+            if (err != null) { StatusText.Text = err; return; }
+            if (_w.CursorStyle == "" && !ModWarning()) { FillCursors(); return; }
+            _w.CursorStyle = "my";
+            FillCursors();
+        });
+
+        var fontStatus = new TextBlock { Style = (Style)FindResource("SubText"), VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 12, 0) };
+        void ShowFont() => fontStatus.Text = _w.CustomFont && Mods.MyFont != null ? (Mods.MyFontName ?? T("Your font")) : T("Roblox's default font");
+        var pickFont = Tool("Choose font…", () =>
+        {
+            var dlg = new Microsoft.Win32.OpenFileDialog { Filter = T("Fonts") + " (*.ttf;*.otf)|*.ttf;*.otf" };
+            if (dlg.ShowDialog(this) != true) return;
+            if (!_w.CustomFont && !ModWarning()) return;
+            var err = Mods.ImportFont(dlg.FileName);
+            if (err != null) { StatusText.Text = err; return; }
+            _w.CustomFont = true; ShowFont();
+        });
+        var resetFont = Tool("Remove", () => { _w.CustomFont = false; ShowFont(); });
+        ShowFont();
+        var fontRow = new StackPanel { Orientation = Orientation.Horizontal };
+        fontRow.Children.Add(fontStatus); fontRow.Children.Add(pickFont); fontRow.Children.Add(resetFont);
+
+        Border Card(string title, string desc, UIElement body, UIElement? extra = null)
+        {
+            var inner = new StackPanel();
+            inner.Children.Add(new TextBlock { Text = T(title), FontSize = 15, FontWeight = FontWeights.SemiBold });
+            inner.Children.Add(new TextBlock { Text = T(desc), Style = (Style)FindResource("SubText"), TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 2, 0, 12) });
+            inner.Children.Add(body);
+            if (extra != null) inner.Children.Add(extra);
+            return new Border { Style = (Style)FindResource("CardBox"), Child = inner, Tag = "row|" + (T(title) + " " + T(desc)).ToLowerInvariant() };
+        }
+
+        var cursorExtra = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 4, 0, 0) };
+        cursorExtra.Children.Add(ownCursor);
+
+        AddPage("Mods", "\uE74C", "Mods", "Change Roblox's death sound, mouse cursor and font.", true,
+            warn,
+            Card("Death sound", "The sound when your character dies. Pick one of ours or use your own .ogg file.", soundRow),
+            Card("Mouse cursor", "The cursor you see in Roblox. Pick one of ours or use your own picture.", cursorTiles, cursorExtra),
+            Card("Font", "Use your own font for Roblox's menus and in-game text that uses Roblox's built-in fonts.", fontRow),
+            new TextBlock
+            {
+                Style = (Style)FindResource("SubText"), TextWrapping = TextWrapping.Wrap, Margin = new Thickness(4, 6, 0, 0),
+                Text = T("Changes apply the next time Roblox starts.")
+            });
+    }
+
     void BuildDeployment()
     {
         AddToPage("General", Section("Roblox installation"),
@@ -1082,7 +1255,7 @@ public partial class SettingsWindow : Window
         label.Children.Add(new TextBlock { FontFamily = new FontFamily("Segoe MDL2 Assets"), Text = glyph, Width = 30, VerticalAlignment = VerticalAlignment.Center });
         label.Children.Add(new TextBlock { Text = T(title), VerticalAlignment = VerticalAlignment.Center });
         if (beta) label.Children.Add(BetaTag(10));
-        if (name == "Skies") label.Children.Add(RiskBadge(15));
+        if (name == "Skies" || name == "Mods") label.Children.Add(RiskBadge(15));
         var rb = new RadioButton { GroupName = "nav", Style = (Style)FindResource("Nav"), Content = label };
         rb.Checked += (_, _) => { _current = name; if (SearchBox.Text.Length > 0) SearchBox.Text = ""; else ShowPage(name); };
         NavPanel.Children.Add(rb);
@@ -1245,6 +1418,7 @@ public partial class SettingsWindow : Window
         Optimizer.ApplyToRoblox(_orig);
         if (_orig.HandleRobloxLinks) Bootstrapper.ClaimProtocols();
         _ = Skies.SyncAsync(_orig.SkyChoice);
+        _ = Mods.SyncAsync(_orig);
         if (RobloxRunning())
         {
             Filters.Start(_orig);
