@@ -34,7 +34,7 @@ public partial class App : Application
         var uri = e.Args.FirstOrDefault(a => a.StartsWith("roblox", StringComparison.OrdinalIgnoreCase));
         bool launch = e.Args.Contains("--launch");
 
-        if (uri == null && !launch && !TakeSingleInstance(e.Args.Contains("--updated")))
+        if (uri == null && !launch && !TakeSingleInstance(e.Args.Contains("--updated") || e.Args.Contains("--restart")))
         {
             Current.Shutdown();
             return;
@@ -45,7 +45,13 @@ public partial class App : Application
 
         Shortcuts.EnsureOnFirstRun(settings);
         if (settings.CleanOldLogs) _ = History.CleanOldLogsAsync();
-        if (uri == null && !launch) { _ = Skies.SyncAsync(settings.SkyChoice); _ = Mods.SyncAsync(settings); }
+        if (uri == null && !launch)
+        {
+            var snapshot = settings.Clone();
+            _ = Task.Run(() => { try { snapshot.ApplyAll(Bootstrapper.NewestInstalled()); } catch { } });
+            _ = Skies.SyncAsync(settings.SkyChoice);
+            _ = Mods.SyncAsync(settings);
+        }
 
         Window w = uri != null || launch ? new LaunchWindow(settings, uri, standalone: true) : new HomeWindow(settings);
         MainWindow = w;

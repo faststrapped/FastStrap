@@ -176,18 +176,40 @@ public class Settings
     public static string FlagsPath(string versionDir) =>
         Path.Combine(versionDir, "ClientSettings", "ClientAppSettings.json");
 
+    const string FlagsMarker = ".faststrap-flags";
+
     public void WriteClientSettings(string versionDir)
     {
         var path = FlagsPath(versionDir);
-        Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+        var folder = Path.GetDirectoryName(path)!;
+        var marker = Path.Combine(folder, FlagsMarker);
+        bool ours = versionDir.StartsWith(Bootstrapper.VersionsDir, StringComparison.OrdinalIgnoreCase);
         var flags = BuildFlags();
-        if (flags.Count == 0) { try { File.Delete(path); } catch { } return; }
+        if (flags.Count == 0)
+        {
+            if (ours || File.Exists(marker))
+            {
+                try { File.Delete(path); } catch { }
+                try { File.Delete(marker); } catch { }
+            }
+            return;
+        }
+        Directory.CreateDirectory(folder);
         File.WriteAllText(path, JsonSerializer.Serialize(flags, new JsonSerializerOptions { WriteIndented = true }));
+        if (!ours) try { File.WriteAllText(marker, ""); } catch { }
     }
 
-    public string ApplyAll(string versionDir)
+    public string ApplyAll(string? versionDir = null)
     {
-        WriteClientSettings(versionDir);
-        return RobloxSettingsFile.Apply(this);
+        var dirs = Skies.RobloxInstalls().ToList();
+        if (versionDir != null && !dirs.Contains(versionDir, StringComparer.OrdinalIgnoreCase)) dirs.Insert(0, versionDir);
+        string? firstError = null;
+        foreach (var dir in dirs)
+        {
+            try { WriteClientSettings(dir); }
+            catch (Exception ex) { firstError ??= ex.Message; }
+        }
+        var err = RobloxSettingsFile.Apply(this);
+        return err != "" ? err : firstError ?? "";
     }
 }

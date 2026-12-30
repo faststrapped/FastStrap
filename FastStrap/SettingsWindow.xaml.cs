@@ -1433,16 +1433,14 @@ public partial class SettingsWindow : Window
         }
 
         var dir = Bootstrapper.NewestInstalled();
-        if (dir == null)
+        var applyErr = _orig.ApplyAll(dir);
+        if (dir != null) Optimizer.BeforeLaunch(_orig, Path.Combine(dir, "RobloxPlayerBeta.exe"));
+        if (!Skies.RobloxInstalls().Any())
             StatusText.Text = T("Saved. Your settings are applied the first time you launch Roblox.");
         else
-        {
-            var err = _orig.ApplyAll(dir);
-            Optimizer.BeforeLaunch(_orig, Path.Combine(dir, "RobloxPlayerBeta.exe"));
-            StatusText.Text = err != "" ? err
+            StatusText.Text = applyErr != "" ? applyErr
                 : RobloxRunning() ? T("Saved and applied. Roblox is open: close it and launch again for changes to take effect.")
                 : T("Saved and applied. Changes take effect next time Roblox starts.");
-        }
 
         if (languageChanged)
             OfferRestart("FastStrap needs to restart to switch the language. Restart now?", "The new language is used the next time FastStrap starts.");
@@ -1460,7 +1458,7 @@ public partial class SettingsWindow : Window
         }
         if (MessageBox.Show(this, T(question), "FastStrap",
                 MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes) return;
-        try { Process.Start(new ProcessStartInfo(Environment.ProcessPath!) { UseShellExecute = false }); } catch { return; }
+        try { Process.Start(new ProcessStartInfo(Environment.ProcessPath!, "--restart") { UseShellExecute = false }); } catch { return; }
         _skipPrompt = true;
         Application.Current.Shutdown();
     }

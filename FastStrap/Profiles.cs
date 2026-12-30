@@ -83,11 +83,8 @@ public static class Profiles
         s.ActiveProfile = name;
         s.Save();
         var dir = Bootstrapper.NewestInstalled();
-        if (dir != null)
-        {
-            s.ApplyAll(dir);
-            Optimizer.BeforeLaunch(s, Path.Combine(dir, "RobloxPlayerBeta.exe"));
-        }
+        s.ApplyAll(dir);
+        if (dir != null) Optimizer.BeforeLaunch(s, Path.Combine(dir, "RobloxPlayerBeta.exe"));
         Optimizer.ApplyToRoblox(s);
         if (System.Diagnostics.Process.GetProcessesByName("RobloxPlayerBeta").Length > 0) Filters.Start(s);
         return true;
