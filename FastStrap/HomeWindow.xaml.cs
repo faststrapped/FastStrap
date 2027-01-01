@@ -22,6 +22,7 @@ public partial class HomeWindow : Window
         InitializeComponent();
         Theme.DarkTitleBar(this);
         VersionText.Text = F("Version {0}", Updater.CurrentVersionText);
+        CopyrightRun.Text = $"© {DateTime.Now.Year} FastStrap.";
         ShowGreeting();
 
         LaunchBtn.Click += (_, _) => StartLaunch(null);

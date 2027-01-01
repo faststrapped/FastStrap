@@ -98,7 +98,7 @@ public sealed class AboutWindow : Window
 
         var legal = new TextBlock
         {
-            Text = "© 2026 FastStrap. " + T("All rights reserved.") + "\n" + T("Not affiliated with Roblox Corporation."),
+            Text = $"© {DateTime.Now.Year} FastStrap. " + T("All rights reserved.") + "\n" + T("Not affiliated with Roblox Corporation."),
             FontSize = 11, TextAlignment = TextAlignment.Center, Margin = new Thickness(0, 14, 0, 0)
         };
         legal.SetResourceReference(TextBlock.ForegroundProperty, "Sub");

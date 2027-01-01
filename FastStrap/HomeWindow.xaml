@@ -67,7 +67,7 @@
           <Hyperlink x:Name="DonateLink" Foreground="{DynamicResource Accent}" TextDecorations="{x:Null}"><Run Text="{l:Tr 'Donate'}"/></Hyperlink>
         </TextBlock>
         <TextBlock FontSize="12" Foreground="{DynamicResource Sub}" Margin="0,4,0,0">
-          <Run Text="© 2027 FastStrap."/> <Run Text="{l:Tr 'All rights reserved.'}"/>
+          <Run x:Name="CopyrightRun" Text="© 2027 FastStrap."/> <Run Text="{l:Tr 'All rights reserved.'}"/>
         </TextBlock>
       </StackPanel>
     </DockPanel>
