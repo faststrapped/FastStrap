@@ -14,7 +14,7 @@
 
 [**⬇️ Download FastStrap.exe**](https://github.com/faststrapped/FastStrap/releases/latest/download/FastStrap.exe)
 
-<sub>© 2026 FastStrap. All rights reserved.</sub>
+<sub>© 2027 FastStrap. All rights reserved.</sub>
 
 </div>
 
