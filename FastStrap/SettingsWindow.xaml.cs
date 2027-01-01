@@ -550,7 +550,7 @@ public partial class SettingsWindow : Window
             Section("Launching"),
             Row("Close FastStrap after launch", "Exit FastStrap once Roblox has started. When off, the home screen comes back.",
                 Toggle(() => _w.CloseAfterLaunch, v => _w.CloseAfterLaunch = v)),
-            Row("Update FastStrap automatically", "When you launch Roblox, FastStrap checks for a new version of itself and installs it first. Only takes updates from FastStrap's official GitHub page.",
+            Row("Update FastStrap automatically", "When you open FastStrap or launch Roblox, FastStrap checks for a new version of itself and installs it first. Only takes updates from FastStrap's official GitHub page.",
                 Toggle(() => _w.AutoUpdate, v => _w.AutoUpdate = v)));
     }
 

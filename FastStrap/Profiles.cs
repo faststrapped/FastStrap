@@ -16,7 +16,8 @@ public static class Profiles
         nameof(Settings.CloseAfterLaunch), nameof(Settings.AutoUpdate),
         nameof(Settings.ActiveProfile), nameof(Settings.DiscordPresence),
         nameof(Settings.DiscordShowGame), nameof(Settings.ShowServerLocation),
-    , "Favorites"};
+        nameof(Settings.Favorites),
+    };
 
     static string Dir => Path.Combine(Bootstrapper.Root, "Profiles");
     static string FileOf(string name) => Path.Combine(Dir, name + ".json");

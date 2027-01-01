@@ -14,7 +14,7 @@ namespace FastStrap;
 
 public partial class App : Application
 {
-    protected override void OnStartup(StartupEventArgs e)
+    protected override async void OnStartup(StartupEventArgs e)
     {
         base.OnStartup(e);
         DispatcherUnhandledException += (_, ev) => { Report(ev.Exception); ev.Handled = true; };
@@ -42,6 +42,21 @@ public partial class App : Application
 
         if (!settings.LanguageChosen && uri == null && !launch)
             new LanguageWindow(settings).ShowDialog();
+
+        if (uri == null && !launch && settings.AutoUpdate && !e.Args.Contains("--updated") && !e.Args.Contains("--restart"))
+        {
+            var rel = await Updater.CheckAsync(2500);
+            if (rel != null)
+            {
+                var updater = new UpdateWindow(rel);
+                updater.ShowDialog();
+                if (updater.Updated)
+                {
+                    Current.Shutdown();
+                    return;
+                }
+            }
+        }
 
         Shortcuts.EnsureOnFirstRun(settings);
         if (settings.CleanOldLogs) _ = History.CleanOldLogsAsync();

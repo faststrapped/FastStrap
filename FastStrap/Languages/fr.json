@@ -154,7 +154,6 @@
  "Launch installed version if offline": "Lancer la version installée hors ligne",
  "If the update check fails, start the newest Roblox you already have.": "Si la recherche de mise à jour échoue, lance le Roblox le plus récent déjà installé.",
  "Update FastStrap automatically": "Mettre à jour FastStrap automatiquement",
- "When you launch Roblox, FastStrap checks for a new version of itself and installs it first. Only takes updates from FastStrap's official GitHub page.": "Quand vous lancez Roblox, FastStrap recherche une nouvelle version de lui-même et l'installe d'abord. Les mises à jour viennent uniquement de la page GitHub officielle de FastStrap.",
  "Deployment": "Installation",
  "Change installation settings for Roblox and FastStrap.": "Modifiez les paramètres d'installation de Roblox et de FastStrap.",
  "Force Roblox reinstallation": "Forcer la réinstallation de Roblox",
@@ -576,5 +575,13 @@
  "Violet": "Violet",
  "Gold": "Or",
  "Frost": "Givre",
- "Outline": "Contour"
+ "Outline": "Contour",
+ "When you open FastStrap or launch Roblox, FastStrap checks for a new version of itself and installs it first. Only takes updates from FastStrap's official GitHub page.": "Quand vous ouvrez FastStrap ou lancez Roblox, FastStrap recherche une nouvelle version de lui-même et l'installe d'abord. Les mises à jour viennent uniquement de la page GitHub officielle de FastStrap.",
+ "Updating to version {0}": "Mise à jour vers la version {0}",
+ "Version {0} → {1}": "Version {0} → {1}",
+ "Starting download…": "Début du téléchargement…",
+ "Continue without updating": "Continuer sans mettre à jour",
+ "Downloading… {0}%": "Téléchargement… {0} %",
+ "Done. Restarting FastStrap…": "Terminé. Redémarrage de FastStrap…",
+ "Couldn't update FastStrap": "Impossible de mettre à jour FastStrap"
 }
