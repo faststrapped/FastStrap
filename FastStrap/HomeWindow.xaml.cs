@@ -35,6 +35,7 @@ public partial class HomeWindow : Window
 
         ShowProfiles();
         RefreshAll();
+        Activated += (_, _) => _s.Refresh();
     }
 
     void RefreshAll()
@@ -57,6 +58,7 @@ public partial class HomeWindow : Window
 
     void OpenSettings(string page)
     {
+        _s.Refresh();
         var w = new SettingsWindow(_s, page) { Owner = this };
         w.ShowDialog();
         ShowProfiles();
@@ -120,6 +122,7 @@ public partial class HomeWindow : Window
 
     void ToggleFavorite(long placeId)
     {
+        _s.Refresh();
         var list = new List<long>(_s.Favorites);
         if (!list.Remove(placeId))
         {
@@ -220,7 +223,8 @@ public partial class HomeWindow : Window
             _fillingProfiles = false;
             return;
         }
-        if (_s.ActiveProfile != "" && !Profiles.Matches(_s.ActiveProfile, _s)) { _s.ActiveProfile = ""; _s.Save(); }
+        _s.Refresh();
+        if (_s.ActiveProfile != "" && !Profiles.Matches(_s.ActiveProfile, _s)) { _s.ActiveProfile = ""; try { _s.Save(); } catch { } }
 
         ProfileBox.IsEnabled = true;
         ProfileBox.Items.Add(T("No profile"));
@@ -255,6 +259,7 @@ public partial class HomeWindow : Window
 
     void StartLaunch(string? uri)
     {
+        _s.Refresh();
         Hide();
         new LaunchWindow(_s, uri).ShowDialog();
         if (_s.CloseAfterLaunch) Close();

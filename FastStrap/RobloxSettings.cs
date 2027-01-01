@@ -1,8 +1,9 @@
 using System;
 using System.IO;
 using System.Linq;
-using System.Xml.Linq;
-using System.Xml.XPath;
+using System.Globalization;
+using System.Text;
+using System.Text.RegularExpressions;
 
 namespace FastStrap;
 
@@ -29,62 +30,61 @@ public static class RobloxSettingsFile
         }
     }
 
-    const string Template = """
-<?xml version="1.0" encoding="utf-8"?>
-<roblox xmlns:xmime="http://www.w3.org/2005/05/xmlmime" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://www.roblox.com/roblox.xsd" version="4">
-	<External>null</External>
-	<External>nil</External>
-	<Item class="UserGameSettings" referent="RBX17633EFA9BBD402199582E10A8C7E8F2">
-		<Properties>
-			<int name="FramerateCap">60</int>
-			<token name="SavedQualityLevel">2</token>
-			<float name="MouseSensitivity">1</float>
-			<bool name="VREnabled">false</bool>
-			<float name="PreferredTransparency">1</float>
-			<bool name="ReducedMotion">false</bool>
-			<token name="PreferredTextSize">1</token>
-		</Properties>
-	</Item>
-</roblox>
-""";
+    static bool RobloxRunning() =>
+        System.Diagnostics.Process.GetProcessesByName("RobloxPlayerBeta").Length > 0;
 
     public static string Apply(Settings s)
     {
         if (s.FpsCap <= 0 && s.QualityLevel <= 0) return "";
+        var path = FilePath;
+        // Roblox writes this file itself the first time it runs. Never make one up: a file Roblox
+        // doesn't like makes it reset every setting it has.
+        if (!File.Exists(path)) return "";
+        // Roblox rewrites the file when it closes, so changes made while it's open would be lost.
+        if (RobloxRunning()) return "";
         try
         {
-            Directory.CreateDirectory(Path.GetDirectoryName(FilePath)!);
-            if (!File.Exists(FilePath)) File.WriteAllText(FilePath, Template);
+            var bytes = File.ReadAllBytes(path);
+            bool bom = bytes.Length >= 3 && bytes[0] == 0xEF && bytes[1] == 0xBB && bytes[2] == 0xBF;
+            var text = new UTF8Encoding(false).GetString(bytes, bom ? 3 : 0, bytes.Length - (bom ? 3 : 0));
+            var original = text;
 
-            var attrs = File.GetAttributes(FilePath);
+            if (!text.Contains("UserGameSettings") || !text.Contains("<Properties>"))
+                return T("Couldn't find the settings section in Roblox's settings file.");
+
+            if (s.FpsCap > 0) text = SetValue(text, "int", "FramerateCap", s.FpsCap.ToString(CultureInfo.InvariantCulture));
+            if (s.QualityLevel > 0) text = SetValue(text, "token", "SavedQualityLevel", s.QualityLevel.ToString(CultureInfo.InvariantCulture));
+            if (text == original) return "";
+
+            var backup = path + ".faststrap-backup";
+            if (!File.Exists(backup)) File.Copy(path, backup);
+
+            var attrs = File.GetAttributes(path);
             bool readOnly = attrs.HasFlag(FileAttributes.ReadOnly);
-            if (readOnly) File.SetAttributes(FilePath, attrs & ~FileAttributes.ReadOnly);
+            if (readOnly) File.SetAttributes(path, attrs & ~FileAttributes.ReadOnly);
 
-            var backup = FilePath + ".faststrap-backup";
-            if (!File.Exists(backup)) File.Copy(FilePath, backup);
+            var body = new UTF8Encoding(false).GetBytes(text);
+            var output = bom ? new byte[] { 0xEF, 0xBB, 0xBF }.Concat(body).ToArray() : body;
+            var temp = path + ".faststrap-tmp";
+            File.WriteAllBytes(temp, output);
+            File.Move(temp, path, overwrite: true);
 
-            var doc = XDocument.Load(FilePath);
-            var props = doc.XPathSelectElement("//Item[@class='UserGameSettings']/Properties");
-            if (props == null) return T("Couldn't find the settings section in Roblox's settings file.");
-
-            if (s.FpsCap > 0) Set(props, "int", "FramerateCap", s.FpsCap.ToString());
-            if (s.QualityLevel > 0) Set(props, "token", "SavedQualityLevel", s.QualityLevel.ToString());
-            doc.Save(FilePath);
-
-            if (readOnly) File.SetAttributes(FilePath, File.GetAttributes(FilePath) | FileAttributes.ReadOnly);
+            if (readOnly) File.SetAttributes(path, File.GetAttributes(path) | FileAttributes.ReadOnly);
             return "";
         }
         catch (Exception ex) { return T("Couldn't update Roblox's settings file:") + " " + ex.Message; }
     }
 
-    static void Set(XElement props, string type, string name, string value)
+    // Changes only the value between the tags, so the rest of Roblox's file stays byte for byte the same.
+    static string SetValue(string text, string type, string name, string value)
     {
-        var el = props.Elements(type).FirstOrDefault(e => (string?)e.Attribute("name") == name);
-        if (el == null)
-        {
-            el = new XElement(type, new XAttribute("name", name));
-            props.AddFirst(el);
-        }
-        el.Value = value;
+        var tag = new Regex($@"(<{type}\s+name=""{Regex.Escape(name)}""\s*>)([^<]*)(</{type}>)");
+        if (tag.IsMatch(text)) return tag.Replace(text, m => m.Groups[1].Value + value + m.Groups[3].Value, 1);
+
+        var props = new Regex(@"(<Item\s+class=""UserGameSettings""[^>]*>\s*<Properties>)(\r?\n)([ \t]*)");
+        var m = props.Match(text);
+        if (!m.Success) return text;
+        var line = $"<{type} name=\"{name}\">{value}</{type}>";
+        return text[..m.Index] + m.Groups[1].Value + m.Groups[2].Value + m.Groups[3].Value + line + m.Groups[2].Value + m.Groups[3].Value + text[(m.Index + m.Length)..];
     }
 }

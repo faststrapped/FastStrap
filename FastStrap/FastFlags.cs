@@ -89,16 +89,104 @@ public class Settings
 
     static string FilePath => Path.Combine(Bootstrapper.Root, "settings.json");
 
+    static string BackupPath => Path.Combine(Bootstrapper.Root, "settings.bak.json");
+    static string LogPath => Path.Combine(Bootstrapper.Root, "settings-log.txt");
+    static readonly object FileLock = new();
+
+    [System.Text.Json.Serialization.JsonIgnore]
+    public DateTime LoadedAt { get; set; }
+
+    static DateTime FileTime => File.Exists(FilePath) ? File.GetLastWriteTimeUtc(FilePath) : DateTime.MinValue;
+
+    public static void Log(string line)
+    {
+        try
+        {
+            Directory.CreateDirectory(Bootstrapper.Root);
+            var info = new FileInfo(LogPath);
+            if (info.Exists && info.Length > 200_000) info.Delete();
+            File.AppendAllText(LogPath, $"{DateTime.Now:yyyy-MM-dd HH:mm:ss} v{Updater.CurrentVersionText} {line}{Environment.NewLine}");
+        }
+        catch { }
+    }
+
+    static Settings? TryRead(string path)
+    {
+        var text = File.ReadAllText(path);
+        if (string.IsNullOrWhiteSpace(text)) return null;
+        return JsonSerializer.Deserialize<Settings>(text);
+    }
+
     public static Settings Load()
     {
-        try { return JsonSerializer.Deserialize<Settings>(File.ReadAllText(FilePath)) ?? new(); }
-        catch { return new(); }
+        lock (FileLock)
+        {
+            if (!File.Exists(FilePath) && !File.Exists(BackupPath)) return new() { LoadedAt = DateTime.UtcNow };
+            for (int attempt = 0; attempt < 5; attempt++)
+            {
+                try
+                {
+                    var s = File.Exists(FilePath) ? TryRead(FilePath) : null;
+                    if (s != null) { s.LoadedAt = FileTime; return s; }
+                    break;
+                }
+                catch (IOException ex) { if (attempt == 4) Log("load: file busy: " + ex.Message); else System.Threading.Thread.Sleep(80); }
+                catch (Exception ex) { Log("load: settings.json unreadable: " + ex.Message); break; }
+            }
+            try
+            {
+                var b = File.Exists(BackupPath) ? TryRead(BackupPath) : null;
+                if (b != null)
+                {
+                    Log("load: restored settings from settings.bak.json");
+                    try { File.Copy(BackupPath, FilePath, overwrite: true); } catch { }
+                    b.LoadedAt = DateTime.UtcNow;
+                    return b;
+                }
+            }
+            catch (Exception ex) { Log("load: backup unreadable too: " + ex.Message); }
+            Log("load: started with default settings");
+            return new() { LoadedAt = DateTime.UtcNow };
+        }
+    }
+
+    public void Refresh()
+    {
+        try
+        {
+            if (FileTime > LoadedAt) CopyFrom(Load());
+        }
+        catch { }
     }
 
     public void Save()
     {
-        Directory.CreateDirectory(Bootstrapper.Root);
-        File.WriteAllText(FilePath, JsonSerializer.Serialize(this, new JsonSerializerOptions { WriteIndented = true }));
+        lock (FileLock)
+        {
+            Directory.CreateDirectory(Bootstrapper.Root);
+            var json = JsonSerializer.Serialize(this, new JsonSerializerOptions { WriteIndented = true });
+            var temp = FilePath + ".tmp";
+            Exception? last = null;
+            for (int attempt = 0; attempt < 6; attempt++)
+            {
+                try
+                {
+                    File.WriteAllText(temp, json);
+                    if (File.Exists(FilePath)) File.Copy(FilePath, BackupPath, overwrite: true);
+                    File.Move(temp, FilePath, overwrite: true);
+                    LoadedAt = FileTime;
+                    return;
+                }
+                catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+                {
+                    last = ex;
+                    System.Threading.Thread.Sleep(100);
+                }
+            }
+            try { File.Delete(temp); } catch { }
+            Log("save failed: " + last?.Message);
+            throw new IOException(F("Couldn't save your settings: {0}", last?.Message ?? ""), last);
+        }
     }
 
     public void CopyFrom(Settings o)
@@ -217,6 +305,7 @@ public class Settings
             catch (Exception ex) { firstError ??= ex.Message; }
         }
         var err = RobloxSettingsFile.Apply(this);
+        Log($"applied to {dirs.Count} Roblox install(s)" + (firstError != null ? ", error: " + firstError : "") + (err != "" ? ", fps file: " + err : ""));
         return err != "" ? err : firstError ?? "";
     }
 }

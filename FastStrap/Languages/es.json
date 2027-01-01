@@ -583,5 +583,7 @@
  "Continue without updating": "Continuar sin actualizar",
  "Downloading… {0}%": "Descargando… {0}%",
  "Done. Restarting FastStrap…": "Listo. Reiniciando FastStrap…",
- "Couldn't update FastStrap": "No se pudo actualizar FastStrap"
+ "Couldn't update FastStrap": "No se pudo actualizar FastStrap",
+ "Couldn't save your settings: {0}": "No se pudieron guardar tus ajustes: {0}",
+ "Close any program that might be using FastStrap's folder, then try again.": "Cierra cualquier programa que pueda estar usando la carpeta de FastStrap e inténtalo de nuevo."
 }

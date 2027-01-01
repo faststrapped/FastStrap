@@ -1481,7 +1481,14 @@ public partial class SettingsWindow : Window
         bool languageChanged = _w.Language != _orig.Language;
         _w.LanguageChosen = true;
         _orig.CopyFrom(_w);
-        _orig.Save();
+        try { _orig.Save(); }
+        catch (Exception ex)
+        {
+            StatusText.Text = ex.Message;
+            MessageBox.Show(this, ex.Message + "\n\n" + T("Close any program that might be using FastStrap's folder, then try again."), "FastStrap");
+            return false;
+        }
+        Settings.Log("saved settings");
 
         if (_gameMode != Optimizer.GameMode) Optimizer.GameMode = _gameMode;
         if (_noRecording != Optimizer.GameRecordingOff) Optimizer.GameRecordingOff = _noRecording;
