@@ -14,6 +14,8 @@ public class Settings
     public string ModelDetail { get; set; } = "Default";
     public bool RemoveGrass { get; set; } = false;
     public bool DisableGrassMotion { get; set; } = false;
+    public bool FreezeLighting { get; set; } = false;
+    public bool LowestRenderQuality { get; set; } = false;
 
     public int FpsCap { get; set; } = 0;
     public int QualityLevel { get; set; } = 0;
@@ -32,9 +34,11 @@ public class Settings
     public bool KeepAwake { get; set; } = false;
     public bool CleanOldLogs { get; set; } = false;
     public string SkyChoice { get; set; } = "";
+    public List<long> Favorites { get; set; } = new();
     public bool HandleRobloxLinks { get; set; } = true;
     public string DeathSound { get; set; } = "";
     public string CursorStyle { get; set; } = "";
+    public int CursorSize { get; set; } = 100;
     public bool CustomFont { get; set; } = false;
     public bool ShortcutsCreated { get; set; } = false;
     public bool Amoled { get; set; } = false;
@@ -148,6 +152,7 @@ public class Settings
 
         switch (ModelDetail)
         {
+            case "Lowest": SetLod(f, 0, 0, 0, 0); break;
             case "Low": SetLod(f, 100, 75, 100, 150); break;
             case "Balanced": SetLod(f, 2000, 1000, 1500, 2500); break;
             case "High": SetLod(f, 10000, 10000, 10000, 10000); break;
@@ -160,6 +165,8 @@ public class Settings
         }
         if (DisableGrassMotion) f["FIntGrassMovementReducedMotionFactor"] = "0";
         if (DisableDpiScaling) f["DFFlagDisableDPIScale"] = "True";
+        if (FreezeLighting) f["DFFlagDebugPauseVoxelizer"] = "True";
+        if (LowestRenderQuality) f["DFIntDebugFRMQualityLevelOverride"] = "1";
 
         foreach (var kv in ParseFlags(CustomFlags, out _, true)) f[kv.Key] = kv.Value;
         return f;

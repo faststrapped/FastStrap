@@ -11,12 +11,12 @@ public static class Profiles
 {
     static readonly HashSet<string> NotInProfile = new()
     {
-        nameof(Settings.Accent), nameof(Settings.Amoled), nameof(Settings.Language), nameof(Settings.LanguageChosen), nameof(Settings.ShowRecentGames), nameof(Settings.AfkWarning), nameof(Settings.MuteWhenTabbedOut), nameof(Settings.KeepAwake), nameof(Settings.CleanOldLogs), nameof(Settings.SkyChoice), nameof(Settings.HandleRobloxLinks), nameof(Settings.DeathSound), nameof(Settings.CursorStyle), nameof(Settings.CustomFont), nameof(Settings.ShortcutsCreated), nameof(Settings.ThemeMode),
+        nameof(Settings.Accent), nameof(Settings.Amoled), nameof(Settings.Language), nameof(Settings.LanguageChosen), nameof(Settings.ShowRecentGames), nameof(Settings.AfkWarning), nameof(Settings.MuteWhenTabbedOut), nameof(Settings.KeepAwake), nameof(Settings.CleanOldLogs), nameof(Settings.SkyChoice), nameof(Settings.HandleRobloxLinks), nameof(Settings.DeathSound), nameof(Settings.CursorStyle), nameof(Settings.CursorSize), nameof(Settings.CustomFont), nameof(Settings.ShortcutsCreated), nameof(Settings.ThemeMode),
         nameof(Settings.BackgroundImage), nameof(Settings.BackgroundDim),
         nameof(Settings.CloseAfterLaunch), nameof(Settings.AutoUpdate),
         nameof(Settings.ActiveProfile), nameof(Settings.DiscordPresence),
         nameof(Settings.DiscordShowGame), nameof(Settings.ShowServerLocation),
-    };
+    , "Favorites"};
 
     static string Dir => Path.Combine(Bootstrapper.Root, "Profiles");
     static string FileOf(string name) => Path.Combine(Dir, name + ".json");

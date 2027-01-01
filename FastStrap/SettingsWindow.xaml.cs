@@ -17,7 +17,7 @@ public partial class SettingsWindow : Window
     readonly Dictionary<string, UIElement> _pages = new();
     public bool LaunchRequested { get; private set; }
 
-    public SettingsWindow(Settings s)
+    public SettingsWindow(Settings s, string page = "Graphics")
     {
         _orig = s;
         _w = s.Clone();
@@ -26,7 +26,7 @@ public partial class SettingsWindow : Window
 
         _gameMode = Optimizer.GameMode;
         _noRecording = Optimizer.GameRecordingOff;
-        BuildPages("Graphics");
+        BuildPages(page);
 
         SaveBtn.Click += (_, _) => Save();
         SaveLaunchBtn.Click += (_, _) => { if (Save()) { LaunchRequested = true; Close(); } };
@@ -101,6 +101,7 @@ public partial class SettingsWindow : Window
             ("Performance", "Fast", "More FPS, simpler graphics. Good for laptops and older PCs."),
             ("Balanced", "Balanced", "Smooth and still looks good."),
             ("Best", "High", "Highest quality Roblox allows. Needs a strong graphics card."),
+            ("MaxFps", "Max FPS", "Every FPS trick Roblox still allows: lowest graphics, frozen lighting, no FPS cap and the safe Performance tweaks. Looks plain, runs as fast as your PC can."),
         })
         {
             var title = new TextBlock { Text = T(label) };
@@ -135,7 +136,7 @@ public partial class SettingsWindow : Window
                 Choice(new[] { "Default", "Lowest", "Low", "Medium", "High" },
                     () => _w.TextureQuality + 1, i => _w.TextureQuality = i - 1)),
             Row("Model detail distance", "Lower shows simpler models far away, for more FPS.",
-                StrChoice(new[] { "Default", "Low", "Balanced", "High" }, () => _w.ModelDetail, v => _w.ModelDetail = v)),
+                StrChoice(new[] { "Default", "Lowest", "Low", "Balanced", "High" }, () => _w.ModelDetail, v => _w.ModelDetail = v)),
             Row("Graphics quality level", "Roblox's own 1 to 10 graphics slider. Unchanged leaves your setting alone.", QualitySlider()),
             Row("Remove grass", "Hides terrain grass.",
                 Toggle(() => _w.RemoveGrass, v => _w.RemoveGrass = v)),
@@ -143,6 +144,10 @@ public partial class SettingsWindow : Window
                 Toggle(() => _w.DisableGrassMotion, v => _w.DisableGrassMotion = v)),
             Row("Disable DPI scaling", "Fixes blurry or oversized Roblox on high-DPI screens.",
                 Toggle(() => _w.DisableDpiScaling, v => _w.DisableDpiScaling = v)),
+            Row("Freeze lighting updates", "Big FPS boost in games with lots of lights and shadows. Lighting stops updating while you play, so moving lights and shadows can look wrong.",
+                Toggle(() => _w.FreezeLighting, v => _w.FreezeLighting = v)),
+            Row("Force lowest render quality", "Makes Roblox always draw at its lowest quality, no matter what the in-game graphics slider says.",
+                Toggle(() => _w.LowestRenderQuality, v => _w.LowestRenderQuality = v)),
             new TextBlock
             {
                 Text = T("Roblox only accepts a short list of settings and ignores the rest. Everything here is on that list. Changes apply the next time Roblox starts."),
@@ -161,7 +166,8 @@ public partial class SettingsWindow : Window
         PcInfo.ApplyPreset(c, preset);
         return c.Renderer == _w.Renderer && c.Msaa == _w.Msaa && c.TextureQuality == _w.TextureQuality &&
                c.ModelDetail == _w.ModelDetail && c.QualityLevel == _w.QualityLevel &&
-               c.RemoveGrass == _w.RemoveGrass && c.DisableGrassMotion == _w.DisableGrassMotion;
+               c.RemoveGrass == _w.RemoveGrass && c.DisableGrassMotion == _w.DisableGrassMotion &&
+               c.FreezeLighting == _w.FreezeLighting && c.LowestRenderQuality == _w.LowestRenderQuality;
     }
 
     FrameworkElement FpsPicker()
@@ -805,6 +811,7 @@ public partial class SettingsWindow : Window
         var soundRow = new StackPanel { Orientation = Orientation.Horizontal };
         soundRow.Children.Add(soundBox); soundRow.Children.Add(play); soundRow.Children.Add(ownSound);
 
+        Action? refreshCursorSize = null;
         var cursorTiles = new WrapPanel { Margin = new Thickness(0, 4, 0, 0) };
         var cursorBorders = new List<(string id, Border b)>();
         void MarkCursor()
@@ -832,7 +839,7 @@ public partial class SettingsWindow : Window
                 b.MouseLeftButtonUp += (_, _) =>
                 {
                     if (id != "" && _w.CursorStyle == "" && !ModWarning()) return;
-                    _w.CursorStyle = id; MarkCursor();
+                    _w.CursorStyle = id; MarkCursor(); refreshCursorSize?.Invoke();
                 };
                 cursorBorders.Add((id, b));
                 cursorTiles.Children.Add(b);
@@ -861,7 +868,64 @@ public partial class SettingsWindow : Window
             if (_w.CursorStyle == "" && !ModWarning()) { FillCursors(); return; }
             _w.CursorStyle = "my";
             FillCursors();
+            refreshCursorSize?.Invoke();
         });
+
+        var sizePreviewImg = new Image { Stretch = Stretch.Fill, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
+        RenderOptions.SetBitmapScalingMode(sizePreviewImg, BitmapScalingMode.HighQuality);
+        var sizePreviewNote = new TextBlock { Text = T("Pick a cursor to change its size."), Foreground = Brushes.White, FontSize = 12, TextWrapping = TextWrapping.Wrap, TextAlignment = TextAlignment.Center, Margin = new Thickness(10), HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
+        var sizePreviewGrid = new Grid { ClipToBounds = true };
+        sizePreviewGrid.Children.Add(sizePreviewImg); sizePreviewGrid.Children.Add(sizePreviewNote);
+        var sizePreview = new Border { Width = 150, Height = 150, CornerRadius = new CornerRadius(6), Background = new SolidColorBrush(Color.FromRgb(0x5A, 0x7F, 0xA8)), Child = sizePreviewGrid, Margin = new Thickness(0, 0, 20, 0) };
+        var sizeValue = new TextBlock { Width = 50, VerticalAlignment = VerticalAlignment.Center, TextAlignment = TextAlignment.Right };
+        var sizeSlider = new Slider
+        {
+            Minimum = Mods.MinCursorSize, Maximum = Mods.MaxCursorSize, TickFrequency = 10, IsSnapToTickEnabled = true,
+            Width = 240, VerticalAlignment = VerticalAlignment.Center, Value = Math.Clamp(_w.CursorSize, Mods.MinCursorSize, Mods.MaxCursorSize)
+        };
+        ImageSource? SelectedCursorImage()
+        {
+            if (_w.CursorStyle.StartsWith("fs:")) return Mods.CursorImage(_w.CursorStyle[3..]);
+            if (_w.CursorStyle == "my" && File.Exists(Mods.MyCursor))
+            {
+                try
+                {
+                    var bmp = new BitmapImage();
+                    bmp.BeginInit(); bmp.UriSource = new Uri(Mods.MyCursor); bmp.CacheOption = BitmapCacheOption.OnLoad; bmp.CreateOptions = BitmapCreateOptions.IgnoreImageCache; bmp.EndInit();
+                    return bmp;
+                }
+                catch { }
+            }
+            return null;
+        }
+        void ShowCursorSize()
+        {
+            int pct = (int)sizeSlider.Value;
+            sizeValue.Text = pct + "%";
+            var img = SelectedCursorImage();
+            sizeSlider.IsEnabled = img != null;
+            sizePreviewImg.Source = img;
+            sizePreviewImg.Visibility = img != null ? Visibility.Visible : Visibility.Collapsed;
+            sizePreviewNote.Visibility = img != null ? Visibility.Collapsed : Visibility.Visible;
+            sizePreviewImg.Width = sizePreviewImg.Height = 64 * pct / 100.0;
+        }
+        sizeSlider.ValueChanged += (_, _) => { _w.CursorSize = (int)sizeSlider.Value; ShowCursorSize(); };
+        refreshCursorSize = ShowCursorSize;
+        ShowCursorSize();
+
+        var sizeLabels = new Grid { Width = 240, Margin = new Thickness(0, 4, 0, 0) };
+        var smallLbl = new TextBlock { Text = T("Smaller"), Style = (Style)FindResource("SubText"), HorizontalAlignment = HorizontalAlignment.Left };
+        var bigLbl = new TextBlock { Text = T("Bigger"), Style = (Style)FindResource("SubText"), HorizontalAlignment = HorizontalAlignment.Right };
+        sizeLabels.Children.Add(smallLbl); sizeLabels.Children.Add(bigLbl);
+        var sliderLine = new StackPanel { Orientation = Orientation.Horizontal };
+        sliderLine.Children.Add(sizeSlider); sliderLine.Children.Add(sizeValue);
+        var sizeControls = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
+        sizeControls.Children.Add(new TextBlock { Text = T("Cursor size"), FontWeight = FontWeights.SemiBold });
+        sizeControls.Children.Add(new TextBlock { Text = T("Drag right to make it bigger, left to make it smaller. The preview shows the real size."), Style = (Style)FindResource("SubText"), TextWrapping = TextWrapping.Wrap, MaxWidth = 300, Margin = new Thickness(0, 2, 0, 10) });
+        sizeControls.Children.Add(sliderLine);
+        sizeControls.Children.Add(sizeLabels);
+        var sizeRow = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 14, 0, 0) };
+        sizeRow.Children.Add(sizePreview); sizeRow.Children.Add(sizeControls);
 
         var fontStatus = new TextBlock { Style = (Style)FindResource("SubText"), VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 12, 0) };
         void ShowFont() => fontStatus.Text = _w.CustomFont && Mods.MyFont != null ? (Mods.MyFontName ?? T("Your font")) : T("Roblox's default font");
@@ -891,11 +955,13 @@ public partial class SettingsWindow : Window
 
         var cursorExtra = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 4, 0, 0) };
         cursorExtra.Children.Add(ownCursor);
+        var cursorBody = new StackPanel();
+        cursorBody.Children.Add(cursorTiles); cursorBody.Children.Add(cursorExtra); cursorBody.Children.Add(sizeRow);
 
         AddPage("Mods", "\uE74C", "Mods", "Change Roblox's death sound, mouse cursor and font.", true,
             warn,
             Card("Death sound", "The sound when your character dies. Pick one of ours or use your own .ogg file.", soundRow),
-            Card("Mouse cursor", "The cursor you see in Roblox, also used in shift lock. Pick one of ours or use your own picture.", cursorTiles, cursorExtra),
+            Card("Mouse cursor", "The cursor you see in Roblox, also used in shift lock. Pick one of ours or use your own picture.", cursorBody),
             Card("Font", "Use your own font for Roblox's menus and in-game text that uses Roblox's built-in fonts.", fontRow),
             new TextBlock
             {

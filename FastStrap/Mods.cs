@@ -19,11 +19,14 @@ public static class Mods
     {
         new("boom", "Boom"), new("impact", "Impact"), new("shatter", "Shatter"),
         new("game-over", "Game Over"), new("flatline", "Flatline"), new("swoosh-hit", "Swoosh Hit"),
+        new("firework", "Firework"), new("power-down", "Power Down"), new("glitch", "Glitch"),
+        new("laser", "Laser"), new("bass-drop", "Bass Drop"), new("vanish", "Vanish"),
     };
 
     public static readonly Choice[] Cursors =
     {
-        new("soft", "Soft"), new("tri-white", "Clean"), new("tri-black", "Clean Dark"), new("tri-blue", "FastStrap"), new("glass", "Glass"), new("midnight", "Midnight"),
+        new("soft", "Soft"), new("midnight", "Midnight"), new("glass", "Glass"), new("tri-white", "Clean"), new("tri-black", "Clean Dark"), new("tri-blue", "FastStrap"),
+        new("rose", "Rose"), new("crimson", "Crimson"), new("violet", "Violet"), new("gold", "Gold"), new("frost", "Frost"), new("outline", "Outline"),
     };
 
     const string Online = "https://raw.githubusercontent.com/faststrapped/FastStrap/HEAD/Mods/";
@@ -145,6 +148,30 @@ public static class Mods
     public static byte[]? CursorPng(string id) =>
         CursorArt.Png.TryGetValue(id, out var b64) ? Convert.FromBase64String(b64) : null;
 
+    public const int MinCursorSize = 50, MaxCursorSize = 200;
+
+    public static byte[] ResizeCursor(byte[] png, int percent)
+    {
+        percent = Math.Clamp(percent, MinCursorSize, MaxCursorSize);
+        if (percent == 100) return png;
+        var src = new BitmapImage();
+        src.BeginInit(); src.StreamSource = new MemoryStream(png); src.CacheOption = BitmapCacheOption.OnLoad; src.EndInit();
+        src.Freeze();
+        double size = 64 * percent / 100.0;
+        int canvas = (int)Math.Max(64, Math.Round(size));
+        double off = (canvas - size) / 2;
+        var dv = new DrawingVisual();
+        RenderOptions.SetBitmapScalingMode(dv, BitmapScalingMode.HighQuality);
+        using (var dc = dv.RenderOpen()) dc.DrawImage(src, new Rect(off, off, size, size));
+        var rtb = new RenderTargetBitmap(canvas, canvas, 96, 96, PixelFormats.Pbgra32);
+        rtb.Render(dv);
+        var enc = new PngBitmapEncoder();
+        enc.Frames.Add(BitmapFrame.Create(rtb));
+        using var ms = new MemoryStream();
+        enc.Save(ms);
+        return ms.ToArray();
+    }
+
     public static BitmapSource? CursorImage(string id)
     {
         var bytes = CursorPng(id);
@@ -187,11 +214,11 @@ public static class Mods
                 var err = await DownloadSoundAsync(s.DeathSound[3..]);
                 if (err != null) return err;
             }
-            var snapshot = (s.DeathSound, s.CursorStyle, s.CustomFont);
+            var snapshot = (s.DeathSound, s.CursorStyle, s.CursorSize, s.CustomFont);
             var done = new TaskCompletionSource<string?>();
             var worker = new System.Threading.Thread(() =>
             {
-                try { done.SetResult(ApplyEverywhere(snapshot.DeathSound, snapshot.CursorStyle, snapshot.CustomFont)); }
+                try { done.SetResult(ApplyEverywhere(snapshot.DeathSound, snapshot.CursorStyle, snapshot.CursorSize, snapshot.CustomFont)); }
                 catch (Exception e) { done.SetResult(e.Message); }
             });
             worker.SetApartmentState(System.Threading.ApartmentState.STA);
@@ -202,7 +229,7 @@ public static class Mods
         finally { Gate.Release(); }
     }
 
-    static string? ApplyEverywhere(string death, string cursor, bool font)
+    static string? ApplyEverywhere(string death, string cursor, int cursorSize, bool font)
     {
         string? firstError = null;
         int done = 0;
@@ -211,7 +238,7 @@ public static class Mods
             string? err = null;
             for (int attempt = 0; attempt < 4; attempt++)
             {
-                err = Apply(dir, death, cursor, font);
+                err = Apply(dir, death, cursor, cursorSize, font);
                 if (err == null) break;
                 System.Threading.Thread.Sleep(400);
             }
@@ -224,7 +251,7 @@ public static class Mods
         return done > 0 ? null : firstError;
     }
 
-    static string? Apply(string versionDir, string death, string cursor, bool font)
+    static string? Apply(string versionDir, string death, string cursor, int cursorSize, bool font)
     {
         try
         {
@@ -257,6 +284,7 @@ public static class Mods
             else if (cursor == "my" && File.Exists(MyCursor)) cursorPng = File.ReadAllBytes(MyCursor);
             if (cursorPng != null)
             {
+                cursorPng = ResizeCursor(cursorPng, cursorSize);
                 foreach (var rel in CursorRels) want[rel] = cursorPng;
                 if (File.Exists(Path.Combine(versionDir, ShiftLockRel)) || manifest.ContainsKey(ShiftLockRel)) want[ShiftLockRel] = cursorPng;
             }

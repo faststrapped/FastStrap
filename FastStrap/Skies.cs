@@ -28,6 +28,10 @@ public static class Skies
 
     public static readonly Sky[] BuiltIn =
     {
+        new("fireworks", "Fireworks"), new("first-sunrise", "First Sunrise"), new("earthrise", "Earthrise"),
+        new("rainbow-day", "Rainbow Day"), new("thunder-night", "Thunder Night"), new("emerald-nebula", "Emerald Nebula"),
+        new("golden-nebula", "Golden Nebula"), new("frozen-dawn", "Frozen Dawn"), new("cloud-kingdom", "Cloud Kingdom"),
+        new("midnight-snowfall", "Midnight Snowfall"),
         new("sunset-glow", "Sunset Glow"), new("midnight-stars", "Midnight Stars"), new("aurora", "Aurora"),
         new("cotton-candy", "Cotton Candy"), new("deep-space", "Deep Space"), new("clear-day", "Clear Day"),
         new("golden-hour", "Golden Hour"), new("storm", "Storm"), new("blood-moon", "Blood Moon"),

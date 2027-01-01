@@ -2,26 +2,29 @@
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:l="clr-namespace:FastStrap"
-        Title="FastStrap" Width="1000" Height="640" MinWidth="900" MinHeight="560" ResizeMode="CanMinimize" Icon="FastStrap.ico"
+        Title="FastStrap" Width="1040" Height="680" MinWidth="940" MinHeight="600" ResizeMode="CanMinimize" Icon="FastStrap.ico"
         WindowStartupLocation="CenterScreen" Background="{DynamicResource Bg}"
         TextElement.Foreground="{DynamicResource Fg}" FontFamily="Segoe UI" FontSize="14">
-  <Grid Margin="32,20,32,20">
+  <Grid Margin="32,22,20,20">
     <Grid.ColumnDefinitions>
-      <ColumnDefinition Width="330"/>
+      <ColumnDefinition Width="300"/>
       <ColumnDefinition Width="32"/>
       <ColumnDefinition Width="*"/>
     </Grid.ColumnDefinitions>
 
     <DockPanel Grid.Column="0">
       <StackPanel DockPanel.Dock="Top">
-        <StackPanel Orientation="Horizontal" Margin="0,0,0,22">
-          <Image Source="pack://application:,,,/FastStrap.png" Width="60" Height="60"
+        <StackPanel Orientation="Horizontal" Margin="0,0,0,26">
+          <Image Source="pack://application:,,,/FastStrap.png" Width="48" Height="48"
                  RenderOptions.BitmapScalingMode="HighQuality"/>
-          <StackPanel Margin="14,0,0,0" VerticalAlignment="Center">
-            <TextBlock Text="FastStrap" FontSize="26" FontWeight="SemiBold"/>
-            <TextBlock x:Name="VersionText" Style="{StaticResource SubText}" FontSize="13"/>
+          <StackPanel Margin="12,0,0,0" VerticalAlignment="Center">
+            <TextBlock Text="FastStrap" FontSize="22" FontWeight="SemiBold"/>
+            <TextBlock x:Name="VersionText" Style="{StaticResource SubText}" FontSize="12"/>
           </StackPanel>
         </StackPanel>
+
+        <TextBlock x:Name="GreetingText" FontSize="26" FontWeight="SemiBold"/>
+        <TextBlock x:Name="GreetingSub" Style="{StaticResource SubText}" FontSize="13" Margin="0,2,0,18" TextWrapping="Wrap"/>
 
         <Button x:Name="LaunchBtn" Style="{StaticResource BigAccentBtn}">
           <StackPanel Orientation="Horizontal">
@@ -31,17 +34,27 @@
         </Button>
 
         <UniformGrid Columns="2" Margin="0,10,0,0">
-          <Button x:Name="SettingsBtn" Content="{l:Tr 'Settings'}" Style="{StaticResource Btn}" Margin="0,0,4,0" Height="36"/>
-          <Button x:Name="ServersBtn" Content="{l:Tr 'Server finder'}" Style="{StaticResource Btn}" Margin="4,0,0,0" Height="36"/>
+          <Button x:Name="SettingsBtn" Style="{StaticResource Btn}" Margin="0,0,4,0" Height="38">
+            <StackPanel Orientation="Horizontal">
+              <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE713;" FontSize="13" VerticalAlignment="Center" Margin="0,0,8,0"/>
+              <TextBlock Text="{l:Tr 'Settings'}"/>
+            </StackPanel>
+          </Button>
+          <Button x:Name="ServersBtn" Style="{StaticResource Btn}" Margin="4,0,0,0" Height="38">
+            <StackPanel Orientation="Horizontal">
+              <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE774;" FontSize="13" VerticalAlignment="Center" Margin="0,0,8,0"/>
+              <TextBlock Text="{l:Tr 'Server finder'}"/>
+            </StackPanel>
+          </Button>
         </UniformGrid>
 
         <TextBlock Text="{l:Tr 'Profile'}" FontSize="13" Margin="0,22,0,6"/>
         <ComboBox x:Name="ProfileBox" Style="{StaticResource Combo}"/>
-        <TextBlock x:Name="ProfileStatus" Style="{StaticResource SubText}" Margin="0,6,0,0"/>
+        <TextBlock x:Name="ProfileStatus" Style="{StaticResource SubText}" Margin="0,6,0,0" TextWrapping="Wrap"/>
 
-        <Button x:Name="StudioBtn" Style="{StaticResource BigAccentBtn}" Background="{DynamicResource Studio}" Margin="0,14,0,0">
+        <Button x:Name="StudioBtn" Style="{StaticResource Btn}" Margin="0,14,0,0" Height="38">
           <StackPanel Orientation="Horizontal">
-            <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE768;" FontSize="13" VerticalAlignment="Center" Margin="0,0,10,0"/>
+            <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE943;" FontSize="13" VerticalAlignment="Center" Margin="0,0,8,0"/>
             <TextBlock Text="{l:Tr 'Launch Roblox Studio'}"/>
           </StackPanel>
         </Button>
@@ -54,20 +67,30 @@
           <Hyperlink x:Name="DonateLink" Foreground="{DynamicResource Accent}" TextDecorations="{x:Null}"><Run Text="{l:Tr 'Donate'}"/></Hyperlink>
         </TextBlock>
         <TextBlock FontSize="12" Foreground="{DynamicResource Sub}" Margin="0,4,0,0">
-          <Run Text="© 2026 FastStrap."/> <Run Text="{l:Tr 'All rights reserved.'}"/>
+          <Run Text="© 2027 FastStrap."/> <Run Text="{l:Tr 'All rights reserved.'}"/>
         </TextBlock>
       </StackPanel>
     </DockPanel>
 
-    <DockPanel Grid.Column="2" x:Name="RecentPanel">
-      <TextBlock DockPanel.Dock="Top" Text="{l:Tr 'Recent games'}" FontSize="18" FontWeight="SemiBold" Margin="0,6,0,12"/>
-      <TextBlock x:Name="RecentStatus" DockPanel.Dock="Top" Style="{StaticResource SubText}" FontSize="13"/>
-      <Border VerticalAlignment="Top" Background="{DynamicResource Card}" BorderBrush="{DynamicResource Rim}"
-              BorderThickness="1" CornerRadius="{DynamicResource CardRadius}" x:Name="RecentBox">
-        <ScrollViewer VerticalScrollBarVisibility="Auto">
-          <StackPanel x:Name="RecentGames"/>
-        </ScrollViewer>
-      </Border>
-    </DockPanel>
+    <ScrollViewer Grid.Column="2" VerticalScrollBarVisibility="Auto" Padding="0,0,12,0">
+      <StackPanel>
+        <UniformGrid x:Name="StatsGrid" Columns="4" Margin="-4,4,-4,0"/>
+
+        <DockPanel Margin="0,22,0,10">
+          <TextBlock Text="{l:Tr 'Favorites'}" FontSize="18" FontWeight="SemiBold" VerticalAlignment="Center"/>
+        </DockPanel>
+        <TextBlock x:Name="FavStatus" Style="{StaticResource SubText}" FontSize="13" TextWrapping="Wrap"/>
+        <WrapPanel x:Name="FavGames" Margin="-5,0,-5,0"/>
+
+        <StackPanel x:Name="RecentPanel">
+          <TextBlock Text="{l:Tr 'Recent games'}" FontSize="18" FontWeight="SemiBold" Margin="0,22,0,10"/>
+          <TextBlock x:Name="RecentStatus" Style="{StaticResource SubText}" FontSize="13" TextWrapping="Wrap"/>
+          <Border Background="{DynamicResource Card}" BorderBrush="{DynamicResource Rim}"
+                  BorderThickness="1" CornerRadius="{DynamicResource CardRadius}" x:Name="RecentBox">
+            <StackPanel x:Name="RecentGames"/>
+          </Border>
+        </StackPanel>
+      </StackPanel>
+    </ScrollViewer>
   </Grid>
 </Window>

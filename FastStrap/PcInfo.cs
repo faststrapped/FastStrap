@@ -68,12 +68,36 @@ public static class PcInfo
     }
     [DllImport("kernel32.dll", SetLastError = true)]
     static extern bool GlobalMemoryStatusEx(ref MEMORYSTATUSEX m);
+    public static string? PresetOf(Settings s)
+    {
+        foreach (var preset in new[] { "MaxFps", "Performance", "Balanced", "Best" })
+        {
+            var c = s.Clone();
+            ApplyPreset(c, preset);
+            if (c.Renderer == s.Renderer && c.Msaa == s.Msaa && c.TextureQuality == s.TextureQuality &&
+                c.ModelDetail == s.ModelDetail && c.QualityLevel == s.QualityLevel &&
+                c.RemoveGrass == s.RemoveGrass && c.DisableGrassMotion == s.DisableGrassMotion &&
+                c.FreezeLighting == s.FreezeLighting && c.LowestRenderQuality == s.LowestRenderQuality)
+                return preset;
+        }
+        return null;
+    }
+
     public static void ApplyPreset(Settings s, string preset)
     {
         s.Renderer = "Default";
         s.RemoveGrass = false;
+        s.FreezeLighting = false;
+        s.LowestRenderQuality = false;
         switch (preset)
         {
+            case "MaxFps":
+                s.Msaa = 0; s.TextureQuality = 0; s.ModelDetail = "Lowest"; s.QualityLevel = 1;
+                s.RemoveGrass = true; s.DisableGrassMotion = true; s.FreezeLighting = true; s.LowestRenderQuality = true;
+                if (s.FpsCap == 0 || s.FpsCap < 240) s.FpsCap = 9999;
+                s.NoPowerThrottling = true; s.HighPerfGpu = true;
+                if (s.RobloxPriority == "Normal") s.RobloxPriority = "AboveNormal";
+                break;
             case "Performance":
                 s.Msaa = 0; s.TextureQuality = 1; s.ModelDetail = "Low"; s.QualityLevel = 3; s.DisableGrassMotion = true; break;
             case "Balanced":

@@ -127,6 +127,46 @@
   {
    "id": "snowy-night",
    "name": "Snowy Night"
+  },
+  {
+   "id": "fireworks",
+   "name": "Fireworks"
+  },
+  {
+   "id": "first-sunrise",
+   "name": "First Sunrise"
+  },
+  {
+   "id": "emerald-nebula",
+   "name": "Emerald Nebula"
+  },
+  {
+   "id": "golden-nebula",
+   "name": "Golden Nebula"
+  },
+  {
+   "id": "frozen-dawn",
+   "name": "Frozen Dawn"
+  },
+  {
+   "id": "earthrise",
+   "name": "Earthrise"
+  },
+  {
+   "id": "thunder-night",
+   "name": "Thunder Night"
+  },
+  {
+   "id": "cloud-kingdom",
+   "name": "Cloud Kingdom"
+  },
+  {
+   "id": "rainbow-day",
+   "name": "Rainbow Day"
+  },
+  {
+   "id": "midnight-snowfall",
+   "name": "Midnight Snowfall"
   }
  ]
 }
